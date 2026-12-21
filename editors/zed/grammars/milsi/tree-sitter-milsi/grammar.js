@@ -152,13 +152,20 @@ module.exports = grammar({
 
     string: $ => seq(
       '"',
-      repeat(choice($.escape_sequence, $.format_placeholder, $.string_content)),
+      repeat(choice(
+        $.escape_sequence,
+        $.format_placeholder,
+        $.string_brace,
+        $.string_content,
+      )),
       '"',
     ),
 
-    string_content: _ => token.immediate(prec(1, /[^"\\{]+/)),
+    string_content: _ => token.immediate(prec(1, /[^"\\{}]+/)),
 
-    format_placeholder: _ => token.immediate('{}'),
+    string_brace: _ => token.immediate(prec(2, choice('{{', '}}', '{', '}'))),
+
+    format_placeholder: _ => token.immediate(prec(3, '{}')),
 
     escape_sequence: _ => token.immediate(seq(
       '\\',

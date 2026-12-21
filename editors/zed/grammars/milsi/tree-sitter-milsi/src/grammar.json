@@ -1039,6 +1039,10 @@
               },
               {
                 "type": "SYMBOL",
+                "name": "string_brace"
+              },
+              {
+                "type": "SYMBOL",
                 "name": "string_content"
               }
             ]
@@ -1057,15 +1061,47 @@
         "value": 1,
         "content": {
           "type": "PATTERN",
-          "value": "[^\"\\\\{]+"
+          "value": "[^\"\\\\{}]+"
+        }
+      }
+    },
+    "string_brace": {
+      "type": "IMMEDIATE_TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 2,
+        "content": {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "{{"
+            },
+            {
+              "type": "STRING",
+              "value": "}}"
+            },
+            {
+              "type": "STRING",
+              "value": "{"
+            },
+            {
+              "type": "STRING",
+              "value": "}"
+            }
+          ]
         }
       }
     },
     "format_placeholder": {
       "type": "IMMEDIATE_TOKEN",
       "content": {
-        "type": "STRING",
-        "value": "{}"
+        "type": "PREC",
+        "value": 3,
+        "content": {
+          "type": "STRING",
+          "value": "{}"
+        }
       }
     },
     "escape_sequence": {
