@@ -1,4 +1,5 @@
 pub mod download;
+mod environment;
 pub mod paths;
 pub mod ui;
 mod uninstall;
@@ -156,6 +157,7 @@ fn install(plan: &Plan, offline: bool) -> Result<String, String> {
             Ok(false) => ui::info("PATH variable already contains the install folder"),
             Err(error) => ui::warn(&format!("cannot update the PATH variable: {error}")),
         }
+        environment::notify_changed();
     }
 
     Ok(reported_version(&target))
@@ -192,7 +194,7 @@ fn report(plan: &Plan, version: &str) {
     ui::success(&format!("version: {version}"));
     ui::success(&format!("location: {}", plan.install_dir.display()));
     ui::blank();
-    println!("To get started, open a new terminal and run:");
+    println!("To get started, close every open terminal and open a new one, then run:");
     ui::blank();
     println!("  milsi --version");
     println!("  milsi new hello");

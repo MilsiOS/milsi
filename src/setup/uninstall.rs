@@ -85,7 +85,10 @@ fn remove_empty_folder(folder: &Path) {
 
 fn remove_path_entry(install_dir: &Path) {
     match paths::remove_from_path(install_dir) {
-        Ok(true) => ui::info("PATH variable updated"),
+        Ok(true) => {
+            super::environment::notify_changed();
+            ui::info("PATH variable updated");
+        }
         Ok(false) => {}
         Err(error) => ui::warn(&format!("cannot update the PATH variable: {error}")),
     }
