@@ -25,12 +25,14 @@ jobs:
             asset_name: milsi-x86_64-unknown-linux-gnu
             setup_binary: milsi-setup
             setup_asset_name: milsi-setup-x86_64-unknown-linux-gnu
+            strip: strip
           - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             binary: milsi
             asset_name: milsi-aarch64-unknown-linux-gnu
             setup_binary: milsi-setup
             setup_asset_name: milsi-setup-aarch64-unknown-linux-gnu
+            strip: aarch64-linux-gnu-strip
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             binary: milsi.exe
@@ -67,8 +69,8 @@ jobs:
       - name: Strip binaries (Linux)
         if: runner.os == 'Linux'
         run: |
-          strip target/${{ matrix.target }}/release/milsi
-          strip target/${{ matrix.target }}/release/milsi-setup
+          ${{ matrix.strip }} target/${{ matrix.target }}/release/milsi
+          ${{ matrix.strip }} target/${{ matrix.target }}/release/milsi-setup
 
       - name: Prepare assets
         run: |
