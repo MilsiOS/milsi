@@ -69,6 +69,8 @@ To remove `milsi` later:
 milsi-setup.exe --uninstall
 ```
 
+The setup program removes only the files that belong to `milsi`. If the install folder holds other files, the folder and its `PATH` entry stay.
+
 ### Windows (PowerShell script)
 
 You can also use the script, for example in automation:
