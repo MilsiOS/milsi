@@ -196,6 +196,7 @@ fn can_start_expression(kind: &TokenKind) -> bool {
             | TokenKind::False
             | TokenKind::Identifier(_)
             | TokenKind::LeftParen
+            | TokenKind::LeftBracket
             | TokenKind::Minus
             | TokenKind::Bang
     )
