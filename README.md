@@ -122,7 +122,7 @@ The installer also reads these environment variables:
 | Variable | Meaning |
 |----------|---------|
 | `MILSI_HOME` | Milsi home folder (default: `~/.milsi`) |
-| `MILSI_VERSION` | `latest` or an exact version such as `0.2.0` |
+| `MILSI_VERSION` | `latest` or an exact version such as `0.2.1` |
 | `MILSI_NO_MODIFY_PATH` | Set to `1` to skip the `PATH` change |
 | `MILSI_YES` | Set to `1` to accept all defaults without a menu |
 | `MILSI_BASE_URL` | Download source (default: `https://github.com/MilsiOS/milsi/releases`) |
@@ -138,7 +138,7 @@ milsi --version
 The output looks like this:
 
 ```
-milsi 0.2.0
+milsi 0.2.1
 ```
 
 If the command is not found, open a new terminal so the `PATH` change takes effect.
