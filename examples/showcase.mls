@@ -1,0 +1,10 @@
+fn main() {
+    let language = "Milsi"
+    let numbers = 0
+    print("{} starts", language)
+    print("Top-level runs first, then main runs once")
+    print("Top-level counter: {}", numbers)
+}
+
+let numbers = 2026
+print("Top-level variable: {}", numbers)

@@ -1,0 +1,6 @@
+fn greet(name) {
+    print("Hello, {}!", name)
+}
+
+let language = "Milsi"
+greet(language)

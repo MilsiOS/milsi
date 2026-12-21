@@ -1,0 +1,11 @@
+let language = "Milsi"
+let year = 2026
+let pi = 3.14159
+let stable = true
+
+print("Language: {}", language)
+print("Year: {}", year)
+print("Pi: {}", pi)
+print("Stable: {}", stable)
+print("Escaped braces: {{}} around {}", language)
+print("Concatenation: " + language + " " + year)

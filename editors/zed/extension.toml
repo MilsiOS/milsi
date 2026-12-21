@@ -1,0 +1,16 @@
+name = "milsi"
+description = "Tree-sitter grammar and syntax highlighting for the Milsi programming language"
+version = "0.1.0"
+authors = ["Milsi contributors"]
+repository = "https://github.com/milsi-lang/milsi"
+license = "MIT"
+
+[[grammars]]
+name = "milsi"
+scope = "source.mls"
+path = "grammars/milsi/tree-sitter-milsi/grammar.js"
+file_types = ["mls"]
+
+[[highlights]]
+scope = "source.mls"
+path = "highlights.scm"

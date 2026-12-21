@@ -1,0 +1,5 @@
+let name = "Milsi"
+let version = 2026
+
+print("Welcome to " + name)
+print("Edition {}", version)

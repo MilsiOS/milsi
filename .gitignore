@@ -1,0 +1,19 @@
+# Build artifacts
+/target
+**/*.rs.bk
+
+# Milsi interpreter temporary files
+*.mls.build
+*.mls.tmp
+
+# Editor settings (not part of the Zed extension)
+.vscode/
+.zed/
+
+# Environment and logs
+.env
+*.log
+
+# OS
+.DS_Store
+Thumbs.db
