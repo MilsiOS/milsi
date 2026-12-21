@@ -10,6 +10,8 @@ permissions:
 
 env:
   CARGO_TERM_COLOR: always
+  CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+  CC_aarch64_unknown_linux_gnu: aarch64-linux-gnu-gcc
 
 jobs:
   build:
@@ -35,12 +37,6 @@ jobs:
             asset_name: milsi-x86_64-pc-windows-msvc.exe
             setup_binary: milsi-setup.exe
             setup_asset_name: milsi-setup-x86_64-pc-windows-msvc.exe
-          - os: windows-latest
-            target: aarch64-pc-windows-msvc
-            binary: milsi.exe
-            asset_name: milsi-aarch64-pc-windows-msvc.exe
-            setup_binary: milsi-setup.exe
-            setup_asset_name: milsi-setup-aarch64-pc-windows-msvc.exe
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout code

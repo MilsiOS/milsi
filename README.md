@@ -320,7 +320,18 @@ Top-level code runs first, then `fn main()` runs once.
 | OS | Architectures |
 |----|---------------|
 | Linux | x86_64, arm64 |
-| Windows | x86_64/amd64, arm64 |
+| Windows | x86_64/amd64 |
+
+Every release has these files:
+
+| File | Content |
+|------|---------|
+| `milsi-x86_64-unknown-linux-gnu` | Linux x86_64 program |
+| `milsi-aarch64-unknown-linux-gnu` | Linux arm64 program |
+| `milsi-x86_64-pc-windows-msvc.exe` | Windows x86_64 program |
+| `milsi-setup-x86_64-pc-windows-msvc.exe` | Windows setup program |
+| `milsi-setup-x86_64-unknown-linux-gnu` | Linux setup program |
+| `milsi-setup-aarch64-unknown-linux-gnu` | Linux arm64 setup program |
 
 The binaries are statically linked and need no runtime libraries.
 
