@@ -1,14 +1,21 @@
+mod replace;
+#[cfg(test)]
+mod tests;
+mod version;
+
 use std::env;
 use std::fs;
 use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
-use std::process::{Command, ExitCode};
+use std::process::ExitCode;
 
 use serde::Deserialize;
 
 use crate::cli::arguments::SelfUpdateArgs;
 
-const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
+use replace::replace_executable;
+use version::CURRENT_VERSION;
+
 const GITHUB_API_URL: &str = "https://api.github.com/repos/MilsiOS/milsi/releases/latest";
 
 #[derive(Deserialize, Clone)]
@@ -37,19 +44,18 @@ pub fn execute(arguments: SelfUpdateArgs) -> ExitCode {
         }
     };
 
+    let latest_version = version::from_tag(&release.tag_name);
+
     if arguments.check {
-        if release.tag_name.as_str() == CURRENT_VERSION {
+        if latest_version == CURRENT_VERSION {
             println!("milsi v{CURRENT_VERSION}: you are up to date");
         } else {
-            println!(
-                "milsi v{CURRENT_VERSION}: a newer version is available ({})",
-                release.tag_name
-            );
+            println!("milsi v{CURRENT_VERSION}: a newer version is available (v{latest_version})");
         }
         return ExitCode::SUCCESS;
     }
 
-    if release.tag_name.as_str() == CURRENT_VERSION {
+    if latest_version == CURRENT_VERSION {
         println!("milsi v{CURRENT_VERSION}: you already have the latest version");
         return ExitCode::SUCCESS;
     }
@@ -79,7 +85,7 @@ pub fn execute(arguments: SelfUpdateArgs) -> ExitCode {
 
     println!(
         "     Updating milsi v{} -> v{} for {}...",
-        CURRENT_VERSION, release.tag_name, target
+        CURRENT_VERSION, latest_version, target
     );
     println!("     Downloading {}", asset.browser_download_url);
 
@@ -116,7 +122,7 @@ pub fn execute(arguments: SelfUpdateArgs) -> ExitCode {
         return ExitCode::from(1);
     }
 
-    println!("     milsi updated to v{} successfully", release.tag_name);
+    println!("     milsi updated to v{} successfully", latest_version);
     println!("   = help: run `milsi --version` to verify");
     ExitCode::SUCCESS
 }
@@ -170,45 +176,6 @@ fn download_to_temp(reader: &mut dyn Read, current_exe: &Path) -> io::Result<Pat
     file.sync_all()?;
     drop(file);
     Ok(temp)
-}
-
-fn replace_executable(current_exe: &Path, temp_path: &Path) -> io::Result<()> {
-    if env::consts::OS == "windows" {
-        replace_executable_windows(current_exe, temp_path)
-    } else {
-        replace_executable_unix(current_exe, temp_path)
-    }
-}
-
-fn replace_executable_windows(current_exe: &Path, temp_path: &Path) -> io::Result<()> {
-    let file_name = current_exe
-        .file_name()
-        .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "milsi".to_string());
-    let old_path = current_exe.with_file_name(format!("{file_name}.old{}", exe_extension()));
-
-    fs::rename(current_exe, &old_path).or_else(|_| {
-        Command::new("cmd")
-            .args([
-                "/C",
-                "ren",
-                current_exe.to_str().unwrap(),
-                format!("{file_name}.old{}", exe_extension()).as_str(),
-            ])
-            .status()
-            .map(|_| ())
-            .map_err(io::Error::other)
-    })?;
-
-    fs::rename(temp_path, current_exe)?;
-
-    let _ = fs::remove_file(&old_path);
-    Ok(())
-}
-
-fn replace_executable_unix(current_exe: &Path, temp_path: &Path) -> io::Result<()> {
-    fs::rename(temp_path, current_exe)?;
-    Ok(())
 }
 
 fn copy(reader: &mut dyn Read, writer: &mut dyn Write) -> io::Result<u64> {
