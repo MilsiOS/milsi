@@ -2,7 +2,7 @@ blank_issues_enabled: false
 contact_links:
   - name: Milsi Discord
     url: https://discord.gg/milsi-lang
-    about: Чат для обсуждения языка Milsi
-  - name: Документация
+    about: Chat about the Milsi language
+  - name: Documentation
     url: https://github.com/MilsiOS/milsi#readme
-    about: Прочтите README перед созданием issue
+    about: Read the README before you open an issue

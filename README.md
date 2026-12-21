@@ -1,96 +1,164 @@
 # Milsi
 
-**Milsi** — простой, мощный скриптовый язык программирования с синтаксисом в духе Rust. Распространяется как один автономный бинарный файл — никакой установки Rust, Cargo или зависимостей не требуется. Просто скачайте `milsi`, положите его в PATH и начните писать программы на `.mls` файлах.
+**Milsi** is a small, fast scripting language with a Rust-like syntax. It ships as one standalone binary, so you do not need Rust, Cargo or any dependencies. Download `milsi`, put it on your `PATH`, and start writing `.mls` programs.
 
-## Что такое Milsi?
+## What is Milsi?
 
-Milsi — это интерпретируемый язык с динамической типизацией, поддерживающий:
+Milsi is an interpreted language with dynamic typing. It supports:
 
-- Переменные (`let`, `let mut`) и области видимости
-- Функции с параметрами, возвращаемыми значениями и рекурсией
-- Условия (`if`/`else if`/`else`) и циклы (`while`)
-- Строки с форматированием через `{}` и конкатенацией через `+`
-- Целочисленную и дробную арифметику, логические операторы
-- Выполнение кода как на верхнем уровне, так и через `fn main()`
-- Понятные ошибки с указанием файла, строки и столбца
-- Полная поддержка Unicode: кириллица, китайский, арабский, эмодзи и любые другие языки в идентификаторах, строках и комментариях
+- Variables (`let`, `let mut`) and scopes
+- Functions with parameters, return values and recursion
+- Conditions (`if`/`else if`/`else`) and loops (`while`)
+- String formatting with `{}` and concatenation with `+`
+- Integer and float arithmetic, boolean operators
+- Code at the top level and code inside `fn main()`
+- Clear errors with file, line and column
+- Full Unicode support: Cyrillic, Chinese, Arabic, emoji and any other script in identifiers, strings and comments
 
-## Юникод и интернационализация
+## Unicode and internationalization
 
-Milsi работает с Unicode на всех уровнях:
+Milsi works with Unicode at every level:
 
-- **Идентификаторы** — любые Unicode-буквы: `let имя = "Алексей"`, `fn 计算() {}`, `let نتيجة = 10`
-- **Строковые литералы** — UTF-8 с экранированием `\u{XXXX}`: `print("\u{1F600}")` выводит 😀
-- **Эмодзи и сложные символы** — флаги, буквы с диакритикой, символы с вариантами отображения
-- **Диагностика** — ошибки указывают на правильный столбец даже для многобайтовых идентификаторов
-- **Вывод в консоль** — на Windows автоматически переключается в кодовую страницу UTF-8 (CP_UTF8)
+- **Identifiers** accept any Unicode letter: `let имя = "Алексей"`, `fn 计算() {}`, `let نتيجة = 10`
+- **String literals** are UTF-8 with `\u{XXXX}` escapes: `print("\u{1F600}")` prints 😀
+- **Emoji and complex symbols** work, including flags, accented letters and symbols with variation selectors
+- **Diagnostics** point to the correct column even for multi-byte identifiers
+- **Console output** switches to the UTF-8 code page (CP_UTF8) on Windows
 
-Пример:
+Example:
 
 ```mls
-let приветствие = "Привет, мир! 🌍"
-let имя = "Александр"
-print(приветствие + " Меня зовут " + имя)
+let greeting = "Hello, world! 🌍"
+let my_name = "Alexander"
+print(greeting + " My name is " + my_name)
 
-let реакция = "🚀 + 💻 = ❤️"
-print(реакция)
+let reaction = "🚀 + 💻 = ❤️"
+print(reaction)
 ```
 
-## Установка
+## Installation
 
-### Linux (x86_64, arm64)
+### Windows (setup program)
 
-Скачайте бинарник и установите его в `/usr/local/bin`:
+Download `milsi-setup-x86_64-pc-windows-msvc.exe` from the releases page and run it. It is a small native installer with a menu. It installs `milsi` to `%USERPROFILE%\.milsi\bin` and adds that folder to your user `PATH`.
 
-```bash
-curl -fsSL https://github.com/milsi-lang/milsi/releases/latest/download/milsi-x86_64-unknown-linux-gnu -o milsi
-chmod +x milsi
-sudo mv milsi /usr/local/bin/
+The setup program asks you to pick one of these:
+
+```
+1) Proceed with standard installation (default - just press enter)
+2) Customize installation
+3) Cancel installation
 ```
 
-Для arm64:
+The setup program has these options:
 
-```bash
-curl -fsSL https://github.com/milsi-lang/milsi/releases/latest/download/milsi-aarch64-unknown-linux-gnu -o milsi
-chmod +x milsi
-sudo mv milsi /usr/local/bin/
+| Flag | Meaning |
+|------|---------|
+| `-y`, `--yes` | Use the default answers and ask no questions |
+| `--dir <DIR>` | Install into another folder |
+| `--milsi-version <VERSION>` | Install an exact version instead of the latest |
+| `--no-modify-path` | Keep the `PATH` variable unchanged |
+| `--offline` | Install the copy inside the setup file and use no network |
+| `--uninstall` | Remove `milsi` and its `PATH` entry |
+
+If the download fails, the setup program installs the copy inside the file. So one file is enough to install `milsi`, even without a network connection.
+
+To remove `milsi` later:
+
+```powershell
+milsi-setup.exe --uninstall
 ```
 
-Или одной командой (установщик):
+### Windows (PowerShell script)
 
-```bash
-curl -fsSL https://install.milsi-lang.com | sh
+You can also use the script, for example in automation:
+
+```powershell
+irm https://raw.githubusercontent.com/MilsiOS/milsi/main/install.ps1 | iex
 ```
 
-### Windows (x86_64/amd64, arm64)
-
-Через **winget**:
+With **winget**:
 
 ```powershell
 winget install Milsi.Milsi
 ```
 
-Или вручную: скачайте `milsi-x86_64-pc-windows-msvc.exe` с страницы релизов и скопируйте в любую папку из вашего PATH (например, `C:\Windows\System32` или `C:\Users\<имя>\bin`).
+Or install by hand: create a folder such as `C:\Users\<name>\bin`, copy `milsi-x86_64-pc-windows-msvc.exe` from the releases page into it as `milsi.exe`, then add the folder to `PATH`.
 
-После копирования перезапустите терминал, чтобы PATH обновился.
+### Linux (x86_64, arm64)
 
-### Проверка установки
+Run the installer. It installs `milsi` to `~/.milsi/bin` and adds that folder to your `~/.profile`:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/MilsiOS/milsi/main/install.sh | sh
+```
+
+Or install by hand:
+
+```bash
+curl -fsSL https://github.com/MilsiOS/milsi/releases/latest/download/milsi-x86_64-unknown-linux-gnu -o milsi
+chmod +x milsi
+sudo mv milsi /usr/local/bin/
+```
+
+For arm64, use the `milsi-aarch64-unknown-linux-gnu` asset.
+
+### Installer options
+
+The installer shows a menu:
+
+```
+1) Proceed with standard installation (default - just press enter)
+2) Customize installation
+3) Cancel installation
+```
+
+Option 2 lets you change the install folder, pick an exact version, and turn off the `PATH` change.
+
+The installer also reads these environment variables:
+
+| Variable | Meaning |
+|----------|---------|
+| `MILSI_HOME` | Milsi home folder (default: `~/.milsi`) |
+| `MILSI_VERSION` | `latest` or an exact version such as `0.2.0` |
+| `MILSI_NO_MODIFY_PATH` | Set to `1` to skip the `PATH` change |
+| `MILSI_YES` | Set to `1` to accept all defaults without a menu |
+| `MILSI_BASE_URL` | Download source (default: `https://github.com/MilsiOS/milsi/releases`) |
+| `MILSI_TARGET` | Force a target triplet on Linux, for example `aarch64-unknown-linux-gnu` |
+| `MILSI_PROFILE` | Shell profile file that gets the `PATH` line (default: `.bashrc`, `.zshrc` or `.profile`) |
+
+### Check the installation
 
 ```bash
 milsi --version
 ```
 
-Должно вывести что-то вроде:
+The output looks like this:
 
 ```
-milsi 0.1.1
+milsi 0.2.0
 ```
 
-Если команда не найдена, перезапустите терминал или добавьте папку с `milsi.exe` в PATH вручную.
+If the command is not found, open a new terminal so the `PATH` change takes effect.
 
-## Первые шаги
+### Uninstall
 
-Создайте новый проект:
+Windows:
+
+```powershell
+milsi-setup.exe --uninstall
+```
+
+Linux:
+
+```bash
+rm -rf ~/.milsi
+# also remove the "# Milsi" block from ~/.profile
+```
+
+## First steps
+
+Create a new project:
 
 ```bash
 milsi new hello
@@ -98,13 +166,13 @@ cd hello
 milsi run
 ```
 
-Вы увидите:
+The output is:
 
 ```
 Hello, Milsi!
 ```
 
-Проект состоит из двух файлов:
+A project has two files:
 
 ```
 hello/
@@ -113,64 +181,58 @@ hello/
     └── main.mls
 ```
 
-`src/main.mls` — ваша программа. `milsi.yaml` — конфигурация проекта.
+`src/main.mls` is your program. `milsi.yaml` is the project configuration.
 
-## CI/CD и публикация
+## CI/CD and publishing
 
-Проект собирается через GitHub Actions:
+The project is built with GitHub Actions:
 
-- **CI** (`.github/workflows/ci.yml`) — запускается на каждый `push` и `pull_request`. Проверяет форматирование (`cargo fmt`), линтинг (`cargo clippy -D warnings`) и тесты (`cargo test`) на Ubuntu и Windows.
-- **Release** (`.github/workflows/release.yml`) — запускается при создании тега `v*`. Собирает статические бинарники для Linux (x86_64, aarch64) и Windows (x86_64, aarch64), создаёт GitHub Release и публикует `latest.json` для自我обновления.
+- **CI** (`.github/workflows/ci.yml`) runs on every `push` and `pull_request`. It checks formatting (`cargo fmt`), linting (`cargo clippy -D warnings`) and tests (`cargo test`) on Ubuntu and Windows.
+- **Release** (`.github/workflows/release.yml`) runs when you push a `v*` tag. It builds standalone binaries for Linux (x86_64, aarch64) and Windows (x86_64, aarch64), creates a GitHub Release, and publishes `latest.json` for self-update.
 
-### Безопасность
+### Security
 
-Для публикации релизов требуется GitHub Personal Access Token (`GH_PAT`). Добавьте его в `Settings → Secrets and variables → Actions` вашего репозитория. Никогда не храните токен в исходном коде.
+Releases are published with the built-in `secrets.GITHUB_TOKEN`. No personal access token is needed. Never store a token in the source code.
 
-```bash
-export GITHUB_TOKEN="ghp_..."
-# или для Windows PowerShell:
-# $env:GITHUB_TOKEN = "ghp_..."
-```
+## Update (self-update)
 
-## Обновление (self-update)
-
-Команда `milsi self-update` проверяет последнюю версию через GitHub API:
+The `milsi self-update` command asks the GitHub API for the newest version:
 
 ```bash
-milsi self-update --check   # проверить наличие обновлений
-milsi self-update           # скачать и установить новую версию
+milsi self-update --check   # only check for a new version
+milsi self-update           # download and install the new version
 ```
 
-Инструмент запрашивает `https://api.github.com/repos/MilsiOS/milsi/releases/latest`, находит ассет для вашей ОС и архитектуры, скачивает его и заменяет текущий исполняемый файл. На Windows файл заменяется безопасно через временное переименование (обработка блокировок файлов).
+The tool requests `https://api.github.com/repos/MilsiOS/milsi/releases/latest`, finds the asset for your OS and architecture, downloads it and replaces the current executable. On Windows the file is replaced through a temporary rename, which handles file locks.
 
-## Примеры кода
+## Code examples
 
-### Простой скрипт (код вне функций)
+### A simple script (code outside functions)
 
 ```mls
-let name = "Мир"
-print("Привет, {}!", name)
+let name = "World"
+print("Hello, {}!", name)
 
 let version = 2026
 if version > 2025 {
-    print("Современная редакция")
+    print("Modern edition")
 } else {
-    print("Устаревшая редакция")
+    print("Old edition")
 }
 ```
 
-### Работа со строками и числами
+### Strings and numbers
 
 ```mls
 let price = 100
 let discount = 10
 let total = price - discount
 
-print("Цена: {} {}", total, "руб")
-print("Итог: " + total)
+print("Price: {} {}", total, "USD")
+print("Total: " + total)
 ```
 
-### Функции и рекурсия
+### Functions and recursion
 
 ```mls
 fn factorial(n) {
@@ -183,17 +245,47 @@ fn factorial(n) {
 print("5! = {}", factorial(5))
 ```
 
-### Циклы
+### Loops
 
 ```mls
 let mut counter = 0
 while counter < 5 {
     counter += 1
-    print("Шаг {}", counter)
+    print("Step {}", counter)
 }
 ```
 
-### Основная точка входа (fn main)
+### Reading input
+
+`input()` reads one line from the keyboard. `input("text")` first shows a prompt:
+
+```mls
+let name = input("What is your name? ")
+print("Hello, {}!", name)
+
+let age = int(input("How old are you? "))
+print("Next year you are {}", age + 1)
+```
+
+`input()` returns a string without the line break. At the end of the input it returns an empty string. Use `int()` or `float()` to turn the text into a number.
+
+### Arrays and built-in functions
+
+```mls
+let numbers = [3, 8, 1, 6]
+print("First: {}", numbers[0])
+print("Last: {}", numbers[-1])
+print("Length: {}", len(numbers))
+print("Sum of two: {}", numbers[0] + numbers[1])
+
+let more = push(numbers, 10)
+print("After push: {}", more)
+print("Max: {}", max(3, 8))
+```
+
+Built-in functions: `print`, `input`, `len`, `type`, `str`, `int`, `float`, `bool`, `abs`, `sqrt`, `min`, `max`, `push`, `first`, `last`, `contains`.
+
+### Entry point (`fn main`)
 
 ```mls
 fn main() {
@@ -202,34 +294,40 @@ fn main() {
 }
 ```
 
-Код на верхнем уровне выполняется primero, затем вызывается `fn main()` один раз.
+Top-level code runs first, then `fn main()` runs once.
 
-## Команды CLI
+## CLI commands
 
-| Команда | Описание |
-|---------|----------|
-| `milsi new <имя>` | Создать новый проект |
-| `milsi run` | Проверить и запустить проект |
-| `milsi run -q` | Запустить без служебных сообщений |
-| `milsi check` | Проверить проект без выполнения |
-| `milsi build` | Создать артефакт сборки в `target/milsi/` |
-| `milsi self-update` | Обновить до последней версии |
-| `milsi --version` | Показать версию |
-| `milsi --help` | Показать справку |
+| Command | Description |
+|---------|-------------|
+| `milsi new <name>` | Create a new project |
+| `milsi run` | Check and run the project |
+| `milsi run <file.mls>` | Run one source file, without a project |
+| `milsi run -q` | Run without status messages |
+| `milsi check` | Check the project without running it |
+| `milsi check <file.mls>` | Check one source file |
+| `milsi build` | Build an artifact in `target/milsi/` |
+| `milsi fmt` | Format `src/main.mls` |
+| `milsi doc` | Generate HTML docs in `target/doc/` |
+| `milsi clean` | Remove the `target/` folder |
+| `milsi self-update` | Update to the newest version |
+| `milsi-setup --uninstall` | Remove the setup installation |
+| `milsi --version` | Show the version |
+| `milsi --help` | Show the help |
 
-## Поддержка платформ
+## Supported platforms
 
-| ОС | Архитектуры |
-|----|-------------|
+| OS | Architectures |
+|----|---------------|
 | Linux | x86_64, arm64 |
 | Windows | x86_64/amd64, arm64 |
 
-Бинарники статически слинкованы и не требуют установленных библиотек времени выполнения.
+The binaries are statically linked and need no runtime libraries.
 
-## Поддержка редакторов
+## Editor support
 
-Для редактора **Zed** доступно расширение с подсветкой синтаксиса (`editors/zed/`). Установите его через `zed: install dev extension`.
+The **Zed** editor has a syntax highlighting extension in `editors/zed/`. Install it with `zed: install dev extension`.
 
-## Лицензия
+## License
 
 MIT

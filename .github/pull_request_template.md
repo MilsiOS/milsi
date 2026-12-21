@@ -1,28 +1,28 @@
-## Что изменено
+## What changed
 
-Краткое описание изменений в этом pull request.
+A short description of the changes in this pull request.
 
-## Связанные issue
+## Related issue
 
-Закрывает #(номер issue) — если применимо.
+Closes #(issue number) — if it applies.
 
-## Как тестировалось
+## How it was tested
 
-Опишите, как вы проверяли изменения:
-- `cargo test --offline` — все тесты проходят
-- `cargo clippy --all-targets -- -D warnings` — без предупреждений
-- `cargo fmt --all -- --check` — форматирование корректно
-- Ручная проверка: `milsi new test && cd test && milsi run`
+Describe how you checked the change:
+- `cargo test` — all tests pass
+- `cargo clippy --all-targets -- -D warnings` — no warnings
+- `cargo fmt --all -- --check` — formatting is correct
+- Manual check: `milsi new test && cd test && milsi run`
 
-## Чеклист
+## Checklist
 
-- [ ] Код проходит `cargo fmt --all -- --check`
-- [ ] Код проходит `cargo clippy --all-targets -- -D warnings`
-- [ ] Все существующие тесты проходят (`cargo test`)
-- [ ] Добавлены новые тесты для новой функциональности (если применимо)
-- [ ] Документация обновлена (если применимо)
-- [ ] Commit-сообщения следуют conventional commits
+- [ ] The code passes `cargo fmt --all -- --check`
+- [ ] The code passes `cargo clippy --all-targets -- -D warnings`
+- [ ] All existing tests pass (`cargo test`)
+- [ ] New tests cover the new feature (if it applies)
+- [ ] The docs are updated (if it applies)
+- [ ] Commit messages follow conventional commits
 
-## Дополнительно
+## More details
 
-Любая дополнительная информация для ревьюеров.
+Any other information for the reviewers.

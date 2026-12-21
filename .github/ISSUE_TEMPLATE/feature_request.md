@@ -1,27 +1,27 @@
 ---
 name: Feature request
-about: Предложить новую функцию для Milsi
+about: Suggest a new feature for Milsi
 title: "[Feature] "
 labels: ["enhancement"]
 assignees: ""
 ---
 
-## Описание предложения
+## What you want
 
-Чёткое и краткое описание того, какую функциональность вы хотите увидеть.
+A clear and short description of the feature you want to see.
 
-## Мотивация
+## Why
 
-Какую проблему решает эта функция? Есть ли она связано с каким-то конкретным сценарием использования?
+Which problem does this feature solve? Does it belong to a specific use case?
 
-## Предлагаемое решение
+## Proposed solution
 
-Опишите, как вы представляете реализацию функции. Приведите пример кода на Milsi, если применимо.
+Describe how you see the feature. Add Milsi code if it helps.
 
-## Альтернативы
+## Alternatives
 
-Опишите любые альтернативные решения или функции, которые вы рассматривали.
+Describe other solutions or features you considered.
 
-## Дополнительно
+## More details
 
-Любая дополнительная информация или контекст.
+Any other information or context.

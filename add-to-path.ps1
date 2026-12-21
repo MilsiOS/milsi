@@ -1,5 +1,5 @@
-# Добавляет milsi в PATH пользователя (Windows)
-# Запуск: .\add-to-path.ps1 (из папки с проектом milsi)
+# Adds milsi to the user PATH (Windows).
+# Usage: .\add-to-path.ps1 (from the milsi project folder, after cargo build --release)
 
 $ErrorActionPreference = "Stop"
 
@@ -9,12 +9,12 @@ $userPath = [Environment]::GetEnvironmentVariable("Path", "User")
 if ($userPath -notlike "*$releaseDir*") {
     $newPath = if ($userPath) { "$userPath;$releaseDir" } else { $releaseDir }
     [Environment]::SetEnvironmentVariable("Path", $newPath, "User")
-    Write-Host "milsi добавлен в PATH пользователя: $releaseDir" -ForegroundColor Green
-    Write-Host "Перезапустите терминал, чтобы изменения вступили в силу." -ForegroundColor Yellow
+    Write-Host "milsi added to the user PATH: $releaseDir" -ForegroundColor Green
+    Write-Host "Restart the terminal to apply the change." -ForegroundColor Yellow
 } else {
-    Write-Host "milsi уже есть в PATH пользователя." -ForegroundColor Cyan
+    Write-Host "milsi is already in the user PATH." -ForegroundColor Cyan
 }
 
 Write-Host ""
-Write-Host "Проверка:"
+Write-Host "Check:"
 & (Join-Path $releaseDir "milsi.exe") --version

@@ -1,40 +1,40 @@
 ---
 name: Bug report
-about: Сообщить об ошибке в Milsi
+about: Report a problem in Milsi
 title: "[Bug] "
 labels: ["bug"]
 assignees: ""
 ---
 
-## Описание ошибки
+## What is wrong
 
-Чёткое и краткое описание того, в чём заключается ошибка.
+A clear and short description of the problem.
 
-## Шаги для воспроизведения
+## Steps to reproduce
 
-1. Запустите `milsi new test_project`
-2. Создайте файл `src/main.mls` с кодом:
+1. Run `milsi new test_project`
+2. Put this code in `src/main.mls`:
    ```mls
    let x = 1
    print(x)
    ```
-3. Выполните `milsi run`
-4. Наблюдается ошибка
+3. Run `milsi run`
+4. The error appears
 
-## Ожидаемое поведение
+## Expected behavior
 
-Что должно произойти при правильной работе.
+What should happen.
 
-## Фактическое поведение
+## Actual behavior
 
-Что происходит на самом деле. Прикрепите вывод команды, скриншоты или полный текст ошибки.
+What happens instead. Add the command output, screenshots or the full error text.
 
-## Окружение
+## Environment
 
-- ОС: [например, Windows 11, Ubuntu 24.04]
-- Версия milsi: [например, `milsi --version` → 0.1.0]
-- Архитектура: [x86_64, aarch64]
+- OS: [for example Windows 11, Ubuntu 24.04]
+- Milsi version: [for example `milsi --version` → 0.2.0]
+- Architecture: [x86_64, aarch64]
 
-## Дополнительно
+## More details
 
-Любая дополнительная информация, конфигурация `milsi.yaml`, пример кода.
+Any other information, your `milsi.yaml` and a code sample.

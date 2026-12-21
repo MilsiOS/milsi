@@ -1,16 +1,16 @@
-# Стандартная библиотека Milsi (`std/`)
+# Milsi standard library (`std/`)
 
-Эта папка содержит заготовки для будущих модулей стандартной библиотеки Milsi.
+This folder holds placeholders for future modules of the Milsi standard library.
 
-## Структура
+## Layout
 
-- `std/io/` — ввод-вывод: работа с терминалом, файлами, потоками данных.
-- `std/fs/` — файловая система: чтение, запись, обход каталогов, пути.
-- `std/net/` — сеть: HTTP-запросы, сокеты, работа с URL.
+- `std/io/` — input and output: terminal, files, data streams.
+- `std/fs/` — file system: read, write, walk folders, paths.
+- `std/net/` — network: HTTP requests, sockets, URLs.
 
-## Статус
+## Status
 
-В текущей версии (Milsi 2026) стандартная библиотека ещё не реализована.
-Вся встроенная функциональность находится в crate `milsi::standard` (встроенная функция `print` и форматирование строк).
+The standard library is not implemented yet in the current version (Milsi 2026).
+All built-in functionality lives in the `milsi::standard` crate (the `print` built-in and string formatting).
 
-Модули `std/` будут подключаться через раздел `dependencies` в `milsi.yaml` в будущих версиях языка.
+Modules in `std/` will be loaded through the `dependencies` section of `milsi.yaml` in future versions of the language.
