@@ -9,7 +9,28 @@ env:
   CARGO_TERM_COLOR: always
 
 jobs:
+  create_release:
+    runs-on: ubuntu-latest
+    outputs:
+      upload_url: ${{ steps.create_release.outputs.upload_url }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create GitHub Release
+        id: create_release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          name: Milsi ${{ github.ref_name }}
+          draft: false
+          prerelease: false
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+
   build:
+    needs: create_release
     strategy:
       fail-fast: false
       matrix:
@@ -27,8 +48,6 @@ jobs:
             target: aarch64-pc-windows-msvc
             asset_name: milsi-aarch64-pc-windows-msvc.exe
     runs-on: ${{ matrix.os }}
-    outputs:
-      upload_url: ${{ steps.create_release.outputs.upload_url }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -70,21 +89,10 @@ jobs:
           mkdir -p dist
           cp target/${{ matrix.target }}/release/milsi* dist/${{ matrix.asset_name }}
 
-      - name: Create GitHub Release
-        id: create_release
+      - name: Upload asset to release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
-          name: Milsi ${{ github.ref_name }}
-          draft: false
-          prerelease: false
-          generate_release_notes: true
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
-
-      - name: Upload asset
-        uses: softprops/action-gh-release@v2
-        with:
+          upload_url: ${{ needs.create_release.outputs.upload_url }}
           files: dist/${{ matrix.asset_name }}
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PAT }}
@@ -112,7 +120,7 @@ jobs:
       - name: Upload latest.json to release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ github.ref_name }}
+          upload_url: ${{ needs.create_release.outputs.upload_url }}
           files: latest.json
         env:
           GITHUB_TOKEN: ${{ secrets.GH_PAT }}
