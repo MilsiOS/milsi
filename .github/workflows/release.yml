@@ -21,18 +21,26 @@ jobs:
             target: x86_64-unknown-linux-gnu
             binary: milsi
             asset_name: milsi-x86_64-unknown-linux-gnu
+            setup_binary: milsi-setup
+            setup_asset_name: milsi-setup-x86_64-unknown-linux-gnu
           - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
             binary: milsi
             asset_name: milsi-aarch64-unknown-linux-gnu
+            setup_binary: milsi-setup
+            setup_asset_name: milsi-setup-aarch64-unknown-linux-gnu
           - os: windows-latest
             target: x86_64-pc-windows-msvc
             binary: milsi.exe
             asset_name: milsi-x86_64-pc-windows-msvc.exe
+            setup_binary: milsi-setup.exe
+            setup_asset_name: milsi-setup-x86_64-pc-windows-msvc.exe
           - os: windows-latest
             target: aarch64-pc-windows-msvc
             binary: milsi.exe
             asset_name: milsi-aarch64-pc-windows-msvc.exe
+            setup_binary: milsi-setup.exe
+            setup_asset_name: milsi-setup-aarch64-pc-windows-msvc.exe
     runs-on: ${{ matrix.os }}
     steps:
       - name: Checkout code
@@ -60,21 +68,24 @@ jobs:
       - name: Build release
         run: cargo build --release --target ${{ matrix.target }}
 
-      - name: Strip binary (Linux)
+      - name: Strip binaries (Linux)
         if: runner.os == 'Linux'
-        run: strip target/${{ matrix.target }}/release/milsi
+        run: |
+          strip target/${{ matrix.target }}/release/milsi
+          strip target/${{ matrix.target }}/release/milsi-setup
 
-      - name: Prepare asset
+      - name: Prepare assets
         run: |
           mkdir dist
           cp target/${{ matrix.target }}/release/${{ matrix.binary }} dist/${{ matrix.asset_name }}
+          cp target/${{ matrix.target }}/release/${{ matrix.setup_binary }} dist/${{ matrix.setup_asset_name }}
 
-      - name: Upload asset to release
+      - name: Upload assets to release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           name: Milsi ${{ github.ref_name }}
-          files: dist/${{ matrix.asset_name }}
+          files: dist/*
           token: ${{ secrets.GITHUB_TOKEN }}
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

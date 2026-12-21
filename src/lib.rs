@@ -5,4 +5,5 @@ pub mod diagnostics;
 pub mod formatter;
 pub mod project;
 pub mod runtime;
+pub mod setup;
 pub mod standard;
