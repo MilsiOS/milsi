@@ -37,7 +37,7 @@ pub struct SetupCli {
         help = "Install the copy inside this setup file and use no network"
     )]
     pub offline: bool,
-    #[arg(long, help = "Remove milsi and its PATH entry from this computer")]
+    #[arg(long, help = "Remove milsi; other files in the install folder stay")]
     pub uninstall: bool,
 }
 

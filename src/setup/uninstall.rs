@@ -7,7 +7,7 @@ use super::{paths, ui};
 
 struct Removal {
     found_executable: bool,
-    kept_folder: bool,
+    holds_other_files: bool,
 }
 
 pub fn execute(install_dir: &Path) -> ExitCode {
@@ -23,9 +23,10 @@ pub fn execute(install_dir: &Path) -> ExitCode {
     if !removal.found_executable {
         ui::warn("milsi is not installed in this folder");
     }
-    if removal.kept_folder {
+    if removal.holds_other_files {
         ui::info("the folder and its PATH entry stay because it holds other files");
     } else {
+        remove_empty_folder(install_dir);
         remove_path_entry(install_dir);
     }
     if removal.found_executable {
@@ -43,7 +44,7 @@ fn remove_milsi_files(install_dir: &Path) -> io::Result<Removal> {
     }
     Ok(Removal {
         found_executable,
-        kept_folder: !remove_folder_if_empty(install_dir)?,
+        holds_other_files: holds_files(install_dir)?,
     })
 }
 
@@ -66,18 +67,20 @@ fn remove_file_if_present(path: &Path) -> io::Result<bool> {
     }
 }
 
-fn remove_folder_if_empty(folder: &Path) -> io::Result<bool> {
+fn holds_files(folder: &Path) -> io::Result<bool> {
     match fs::read_dir(folder) {
-        Ok(mut entries) => {
-            if entries.next().is_some() {
-                return Ok(false);
-            }
-        }
-        Err(error) if error.kind() == ErrorKind::NotFound => return Ok(true),
-        Err(error) => return Err(error),
+        Ok(mut entries) => Ok(entries.next().is_some()),
+        Err(error) if error.kind() == ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
     }
-    fs::remove_dir(folder)?;
-    Ok(true)
+}
+
+fn remove_empty_folder(folder: &Path) {
+    match fs::remove_dir(folder) {
+        Ok(()) => {}
+        Err(error) if error.kind() == ErrorKind::NotFound => {}
+        Err(error) => ui::warn(&format!("cannot remove the empty folder: {error}")),
+    }
 }
 
 fn remove_path_entry(install_dir: &Path) {

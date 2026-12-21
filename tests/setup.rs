@@ -10,13 +10,19 @@ fn executable_name() -> String {
     format!("milsi{}", std::env::consts::EXE_SUFFIX)
 }
 
-fn uninstall(install_dir: &Path, profile: &Path) -> Output {
-    Command::new(env!("CARGO_BIN_EXE_milsi-setup"))
+fn uninstall_command(install_dir: &Path, profile: &Path) -> Command {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_milsi-setup"));
+    command
         .arg("--uninstall")
         .arg("--dir")
         .arg(install_dir)
         .env("MILSI_PROFILE", profile)
-        .env("NO_COLOR", "1")
+        .env("NO_COLOR", "1");
+    command
+}
+
+fn uninstall(install_dir: &Path, profile: &Path) -> Output {
+    uninstall_command(install_dir, profile)
         .output()
         .expect("milsi-setup binary must start")
 }
@@ -103,4 +109,43 @@ fn uninstall_drops_the_path_entry_only_with_the_folder() {
     fs::write(install_dir.join("milsi"), "milsi").unwrap();
     stdout(&uninstall(&install_dir, &profile));
     assert!(!fs::read_to_string(&profile).unwrap().contains(&entry));
+}
+
+#[cfg(windows)]
+#[test]
+fn uninstall_succeeds_when_the_empty_folder_is_in_use() {
+    let temp = TempDir::new("setup-busy");
+    let install_dir = temp.path().join("bin");
+    fs::create_dir_all(&install_dir).unwrap();
+    fs::write(install_dir.join(executable_name()), "milsi").unwrap();
+
+    let output = uninstall_command(&install_dir, &temp.path().join("profile"))
+        .current_dir(&install_dir)
+        .output()
+        .expect("milsi-setup binary must start");
+    let out = stdout(&output);
+
+    assert!(!install_dir.join(executable_name()).exists());
+    assert!(out.contains("cannot remove the empty folder"), "{out}");
+    assert!(out.contains("milsi removed"), "{out}");
+}
+
+#[cfg(unix)]
+#[test]
+fn uninstall_through_a_symlink_still_drops_the_path_entry() {
+    let temp = TempDir::new("setup-symlink");
+    let profile = temp.path().join("profile");
+    let target = temp.path().join("real");
+    let link = temp.path().join("bin");
+    let entry = format!("export PATH=\"{}:$PATH\"", link.display());
+    fs::create_dir_all(&target).unwrap();
+    std::os::unix::fs::symlink(&target, &link).unwrap();
+    fs::write(target.join("milsi"), "milsi").unwrap();
+    fs::write(&profile, format!("\n# Milsi\n{entry}\n")).unwrap();
+
+    let out = stdout(&uninstall(&link, &profile));
+
+    assert!(!target.join("milsi").exists());
+    assert!(!fs::read_to_string(&profile).unwrap().contains(&entry));
+    assert!(out.contains("cannot remove the empty folder"), "{out}");
 }
