@@ -47,3 +47,34 @@ jobs:
 
       - name: Run tests
         run: cargo test
+
+  zed-grammar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install the tree-sitter CLI
+        run: npm install -g tree-sitter-cli
+
+      - name: Generate the grammar
+        working-directory: editors/zed/grammars/milsi/tree-sitter-milsi
+        run: tree-sitter generate
+
+      - name: Check the committed parser
+        run: git diff --exit-code editors/zed/grammars/milsi/tree-sitter-milsi
+
+      - name: Parse the examples
+        working-directory: editors/zed/grammars/milsi/tree-sitter-milsi
+        run: |
+          tree-sitter parse ../../../../../examples/*.mls
+          tree-sitter parse ../../../../../src/main.mls
+
+      - name: Check the highlights query
+        working-directory: editors/zed/grammars/milsi/tree-sitter-milsi
+        run: tree-sitter query ../../../languages/milsi/highlights.scm ../../../../../examples/arrays.mls

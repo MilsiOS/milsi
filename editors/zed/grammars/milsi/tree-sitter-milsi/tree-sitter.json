@@ -1,0 +1,11 @@
+{
+  "grammars": [
+    {
+      "name": "milsi",
+      "camelcase": "Milsi",
+      "scope": "source.mls",
+      "path": ".",
+      "file-types": ["mls"]
+    }
+  ]
+}

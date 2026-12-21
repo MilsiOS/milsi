@@ -1,19 +1,14 @@
 module.exports = grammar({
   name: 'milsi',
 
-  conflicts: $ => [
-    [$.expression, $.call_expression],
-    [$.expression, $.assignment_expression],
-  ],
+  extras: $ => [/\s/, $.line_comment, $.block_comment],
 
-  inline: $ => [
-    $._primary_expression,
-  ],
+  word: $ => $.identifier,
 
   rules: {
-    program: $ => $.repeat($._statement),
+    program: $ => repeat($._statement),
 
-    _statement: $ => $.choice(
+    _statement: $ => choice(
       $.function_declaration,
       $.let_statement,
       $.if_statement,
@@ -21,234 +16,159 @@ module.exports = grammar({
       $.return_statement,
       $.break_statement,
       $.continue_statement,
-      $.block_statement,
+      $.block,
       $.expression_statement,
     ),
 
-    function_declaration: $ => $.seq(
+    function_declaration: $ => seq(
       'fn',
-      $.field('name', $.identifier),
-      $.field('parameters', $.parameter_list),
-      $.field('body', $.block),
+      field('name', $.identifier),
+      field('parameters', $.parameter_list),
+      field('body', $.block),
     ),
 
-    parameter_list: $ => $.seq(
+    parameter_list: $ => seq(
       '(',
-      $.optional($.commaSep1($, $.identifier)),
+      optional(seq($.identifier, repeat(seq(',', $.identifier)))),
       ')',
     ),
 
-    let_statement: $ => $.seq(
+    let_statement: $ => seq(
       'let',
-      $.optional('mut'),
-      $.field('name', $.identifier),
+      optional('mut'),
+      field('name', $.identifier),
       '=',
-      $.field('value', $.expression),
-      $.optional(';'),
+      field('value', $._expression),
+      optional(';'),
     ),
 
-    if_statement: $ => $.seq(
+    if_statement: $ => seq(
       'if',
-      $.field('condition', $.expression),
-      $.field('consequence', $.block),
-      $.repeat($.else_if_clause),
-      $.optional($.else_clause),
+      field('condition', $._expression),
+      field('consequence', $.block),
+      repeat($.else_if_clause),
+      optional($.else_clause),
     ),
 
-    else_if_clause: $ => $.seq(
-      'else if',
-      $.field('condition', $.expression),
-      $.field('consequence', $.block),
-    ),
-
-    else_clause: $ => $.seq(
+    else_if_clause: $ => seq(
       'else',
-      $.field('alternative', $.block),
+      'if',
+      field('condition', $._expression),
+      field('consequence', $.block),
     ),
 
-    while_statement: $ => $.seq(
+    else_clause: $ => seq('else', field('alternative', $.block)),
+
+    while_statement: $ => seq(
       'while',
-      $.field('condition', $.expression),
-      $.field('body', $.block),
+      field('condition', $._expression),
+      field('body', $.block),
     ),
 
-    return_statement: $ => $.seq(
+    return_statement: $ => prec.right(seq(
       'return',
-      $.optional($.expression),
-      $.optional(';'),
-    ),
+      optional($._expression),
+      optional(';'),
+    )),
 
-    break_statement: $ => $.seq(
-      'break',
-      $.optional(';'),
-    ),
+    break_statement: $ => seq('break', optional(';')),
 
-    continue_statement: $ => $.seq(
-      'continue',
-      $.optional(';'),
-    ),
+    continue_statement: $ => seq('continue', optional(';')),
 
-    block_statement: $ => $.block,
+    block: $ => seq('{', repeat($._statement), '}'),
 
-    block: $ => $.seq(
-      '{',
-      $.repeat($._statement),
-      '}',
-    ),
+    expression_statement: $ => seq($._expression, optional(';')),
 
-    expression_statement: $ => $.seq(
-      $.expression,
-      $.optional(';'),
-    ),
-
-    expression: $ => $.choice(
+    _expression: $ => choice(
       $.assignment_expression,
-      $.logical_or_expression,
-    ),
-
-    assignment_expression: $ => $.choice(
-      $.seq(
-        $.field('left', $.assignment_target),
-        $.field('operator', $.choice('=', '+=', '-=', '*=', '/=', '%=')),
-        $.field('right', $.expression),
-      ),
-      $.logical_or_expression,
-    ),
-
-    assignment_target: $ => $.choice(
-      $.identifier,
-    ),
-
-    logical_or_expression: $ => $.choice(
-      $.prec.right($.seq(
-        $.field('left', $.logical_or_expression),
-        $.field('operator', '||'),
-        $.field('right', $.logical_and_expression),
-      )),
-      $.logical_and_expression,
-    ),
-
-    logical_and_expression: $ => $.choice(
-      $.prec.right($.seq(
-        $.field('left', $.logical_and_expression),
-        $.field('operator', '&&'),
-        $.field('right', $.equality_expression),
-      )),
-      $.equality_expression,
-    ),
-
-    equality_expression: $ => $.choice(
-      $.prec.left($.seq(
-        $.field('left', $.equality_expression),
-        $.field('operator', $.choice('==', '!=')),
-        $.field('right', $.comparison_expression),
-      )),
-      $.comparison_expression,
-    ),
-
-    comparison_expression: $ => $.choice(
-      $.prec.left($.seq(
-        $.field('left', $.comparison_expression),
-        $.field('operator', $.choice('<', '<=', '>', '>=')),
-        $.field('right', $.additive_expression),
-      )),
-      $.additive_expression,
-    ),
-
-    additive_expression: $ => $.choice(
-      $.prec.left($.seq(
-        $.field('left', $.additive_expression),
-        $.field('operator', $.choice('+', '-')),
-        $.field('right', $.multiplicative_expression),
-      )),
-      $.multiplicative_expression,
-    ),
-
-    multiplicative_expression: $ => $.choice(
-      $.prec.left($.seq(
-        $.field('left', $.multiplicative_expression),
-        $.field('operator', $.choice('*', '/', '%')),
-        $.field('right', $.unary_expression),
-      )),
+      $.binary_expression,
       $.unary_expression,
+      $._primary,
     ),
 
-    unary_expression: $ => $.choice(
-      $.prec('unary', $.seq(
-        $.field('operator', $.choice('-', '!')),
-        $.field('operand', $.unary_expression),
-      )),
+    assignment_expression: $ => prec.right(1, seq(
+      field('target', $.identifier),
+      field('operator', choice('=', '+=', '-=', '*=', '/=', '%=')),
+      field('value', $._expression),
+    )),
+
+    binary_expression: $ => choice(
+      prec.left(2, seq(field('left', $._expression), field('operator', '||'), field('right', $._expression))),
+      prec.left(3, seq(field('left', $._expression), field('operator', '&&'), field('right', $._expression))),
+      prec.left(4, seq(field('left', $._expression), field('operator', choice('==', '!=')), field('right', $._expression))),
+      prec.left(5, seq(field('left', $._expression), field('operator', choice('<', '<=', '>', '>=')), field('right', $._expression))),
+      prec.left(6, seq(field('left', $._expression), field('operator', choice('+', '-')), field('right', $._expression))),
+      prec.left(7, seq(field('left', $._expression), field('operator', choice('*', '/', '%')), field('right', $._expression))),
+    ),
+
+    unary_expression: $ => prec(8, seq(
+      field('operator', choice('-', '!')),
+      field('operand', $._expression),
+    )),
+
+    _primary: $ => choice(
+      $.integer,
+      $.float,
+      $.string,
+      $.boolean,
+      $.array,
       $.call_expression,
-    ),
-
-    call_expression: $ => $.seq(
-      $.field('function', $.identifier),
-      '(',
-      $.optional($.commaSep1($, $.expression)),
-      ')',
-    ),
-
-    _primary_expression: $ => $.choice(
-      $.integer_literal,
-      $.float_literal,
-      $.string_literal,
-      $.boolean_literal,
-      $.unit_literal,
-      $.identifier,
+      $.index_expression,
       $.parenthesized_expression,
+      $.identifier,
     ),
 
-    parenthesized_expression: $ => $.seq(
+    call_expression: $ => prec(10, seq(
+      field('function', $.identifier),
+      field('arguments', $.argument_list),
+    )),
+
+    argument_list: $ => seq(
       '(',
-      $.expression,
+      optional(seq($._expression, repeat(seq(',', $._expression)))),
       ')',
     ),
 
-    integer_literal: $ => $.token($.seq(
-      $.optional('-'),
-      /\d+/,
+    index_expression: $ => prec(11, seq(
+      field('object', $.identifier),
+      '[',
+      field('index', $._expression),
+      ']',
     )),
 
-    float_literal: $ => $.token($.seq(
-      $.optional('-'),
-      $.choice(
-        $.seq(/\d+/, '.', /\d*/),
-        $.seq('.', /\d+/),
-      ),
-    )),
+    array: $ => seq(
+      '[',
+      optional(seq($._expression, repeat(seq(',', $._expression)))),
+      ']',
+    ),
 
-    string_literal: $ => $.seq(
+    parenthesized_expression: $ => seq('(', $._expression, ')'),
+
+    boolean: $ => choice('true', 'false'),
+
+    integer: _ => token(/\d+/),
+
+    float: _ => token(/\d+\.\d*|\.\d+/),
+
+    string: $ => seq(
       '"',
-      $.repeat($.choice($.string_content, $.escape_sequence)),
+      repeat(choice($.escape_sequence, $.format_placeholder, $.string_content)),
       '"',
     ),
 
-    escape_sequence: $ => $.token($.seq(
+    string_content: _ => token.immediate(prec(1, /[^"\\{]+/)),
+
+    format_placeholder: _ => token.immediate('{}'),
+
+    escape_sequence: _ => token.immediate(seq(
       '\\',
-      $.choice('n', 'r', 't', '\\', '"', "'", '0', '{', '}'),
+      choice(/u\{[0-9a-fA-F]+\}/, /[nrt\\"'{}0]/),
     )),
 
-    boolean_literal: $ => $.choice('true', 'false'),
+    identifier: _ => token(/([a-zA-Z_]|[^\x00-\x7F])([a-zA-Z0-9_]|[^\x00-\x7F])*/),
 
-    unit_literal: $ => '()',
+    line_comment: _ => token(seq('//', /[^\n]*/)),
 
-    identifier: $ => $.token($.seq(
-      $.choice(/[a-zA-Z_]/, /[\p{L}\p{Nl}]/),
-      $.repeat($.choice(/[a-zA-Z0-9_]/, /[\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Pc}\p{Cf}]/)),
-    )),
-
-    block_comment: $ => $.token($.seq(
-      '/*',
-      $.repeat($.choice(
-        $.block_comment,
-        /[^*/]/,
-      )),
-      '*/',
-    )),
-
-    line_comment: $ => $.token($.seq(
-      '//',
-      /[^\n]*/,
-    )),
+    block_comment: _ => token(seq('/*', /[^*]*\*+([^/*][^*]*\*+)*/, '/')),
   },
 });

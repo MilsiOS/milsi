@@ -1,0 +1,11 @@
+name = "Milsi"
+grammar = "milsi"
+path_suffixes = ["mls"]
+line_comments = ["// "]
+block_comment = ["/* ", " */"]
+autoclose_before = ";:.,=}])>"
+brackets = [
+    ["{", "}"],
+    ["[", "]"],
+    ["(", ")"],
+]
