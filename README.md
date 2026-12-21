@@ -59,7 +59,7 @@ The setup program has these options:
 | `--milsi-version <VERSION>` | Install an exact version instead of the latest |
 | `--no-modify-path` | Keep the `PATH` variable unchanged |
 | `--offline` | Install the copy inside the setup file and use no network |
-| `--uninstall` | Remove `milsi` and its `PATH` entry |
+| `--uninstall` | Remove `milsi`; other files in the install folder stay |
 
 If the download fails, the setup program installs the copy inside the file. So one file is enough to install `milsi`, even without a network connection.
 
@@ -68,6 +68,8 @@ To remove `milsi` later:
 ```powershell
 milsi-setup.exe --uninstall
 ```
+
+The setup program removes only the files that belong to `milsi`. If the install folder holds other files, the folder and its `PATH` entry stay.
 
 ### Windows (PowerShell script)
 

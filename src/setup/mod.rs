@@ -1,6 +1,7 @@
 pub mod download;
 pub mod paths;
 pub mod ui;
+mod uninstall;
 
 use std::env;
 use std::io::IsTerminal;
@@ -36,7 +37,7 @@ pub struct SetupCli {
         help = "Install the copy inside this setup file and use no network"
     )]
     pub offline: bool,
-    #[arg(long, help = "Remove milsi and its PATH entry from this computer")]
+    #[arg(long, help = "Remove milsi; other files in the install folder stay")]
     pub uninstall: bool,
 }
 
@@ -78,7 +79,7 @@ pub fn run(cli: SetupCli) -> ExitCode {
     let mut plan = Plan::from_cli(&cli);
 
     if cli.uninstall {
-        return uninstall(&plan);
+        return uninstall::execute(&plan.install_dir);
     }
 
     if !cli.yes && std::io::stdin().is_terminal() {
@@ -198,26 +199,4 @@ fn report(plan: &Plan, version: &str) {
     println!("  cd hello");
     println!("  milsi run");
     ui::blank();
-}
-
-fn uninstall(plan: &Plan) -> ExitCode {
-    ui::info(&format!("removing {}", plan.install_dir.display()));
-    match std::fs::remove_dir_all(&plan.install_dir) {
-        Ok(()) => {}
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            ui::warn("milsi is not installed in this folder");
-        }
-        Err(error) => {
-            ui::error(&format!("cannot remove the install folder: {error}"));
-            return ExitCode::from(1);
-        }
-    }
-    match paths::remove_from_path(&plan.install_dir) {
-        Ok(true) => ui::info("PATH variable updated"),
-        Ok(false) => {}
-        Err(error) => ui::warn(&format!("cannot update the PATH variable: {error}")),
-    }
-    ui::blank();
-    ui::success("milsi removed");
-    ExitCode::SUCCESS
 }
