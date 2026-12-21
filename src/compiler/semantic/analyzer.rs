@@ -233,11 +233,12 @@ impl SemanticAnalyzer {
             }
             ExprKind::Variable(name) => {
                 if self.scopes.lookup(name).is_none() {
-                    let help = if lookup_builtin(name).is_some() || self.functions.contains_key(name) {
-                        format!("`{name}` is a function; call it as `{name}(...)`")
-                    } else {
-                        format!("declare it first with `let {name} = ...`")
-                    };
+                    let help =
+                        if lookup_builtin(name).is_some() || self.functions.contains_key(name) {
+                            format!("`{name}` is a function; call it as `{name}(...)`")
+                        } else {
+                            format!("declare it first with `let {name} = ...`")
+                        };
                     self.diagnostics.push(
                         Diagnostic::new(format!("undefined variable `{name}`"), expression.span)
                             .with_label("variable not found")
@@ -306,6 +307,12 @@ impl SemanticAnalyzer {
                         .with_label("missing value to print")
                         .with_help("pass a value, for example `print(\"hello\")`"),
                 );
+            }
+            return;
+        }
+        if let Some(builtin) = lookup_builtin(callee) {
+            if let Err(diagnostic) = check_arity(builtin, argument_count, call_span) {
+                self.diagnostics.push(diagnostic);
             }
             return;
         }

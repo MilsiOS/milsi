@@ -14,6 +14,11 @@ pub const BUILTINS: &[Builtin] = &[
         max_args: usize::MAX,
     },
     Builtin {
+        name: "input",
+        min_args: 0,
+        max_args: 1,
+    },
+    Builtin {
         name: "len",
         min_args: 1,
         max_args: 1,
@@ -134,7 +139,7 @@ pub fn call(name: &str, arguments: Vec<Value>, span: Span) -> Result<Value, Diag
         "len" => match &arguments[0] {
             Value::String(text) => Ok(Value::Integer(text.chars().count() as i64)),
             Value::Array(items) => Ok(Value::Integer(items.len() as i64)),
-            other => Err(type_error(name, &["string", &"array"], other, span)),
+            other => Err(type_error(name, &["string", "array"], other, span)),
         },
         "type" => Ok(Value::String(arguments[0].type_name().to_string())),
         "str" => Ok(Value::String(arguments[0].display_string())),
@@ -147,15 +152,17 @@ pub fn call(name: &str, arguments: Vec<Value>, span: Span) -> Result<Value, Diag
                 .map(Value::Integer)
                 .ok_or_else(|| error(name, "integer overflow in `abs`", span)),
             Value::Float(value) => Ok(Value::Float(value.abs())),
-            other => Err(type_error(name, &["integer", &"float"], other, span)),
+            other => Err(type_error(name, &["integer", "float"], other, span)),
         },
         "sqrt" => match &arguments[0] {
             Value::Integer(value) if *value >= 0 => Ok(Value::Float((*value as f64).sqrt())),
             Value::Float(value) if *value >= 0.0 => Ok(Value::Float(value.sqrt())),
-            Value::Integer(_) | Value::Float(_) => {
-                Err(error(name, "cannot take the square root of a negative number", span))
-            }
-            other => Err(type_error(name, &["integer", &"float"], other, span)),
+            Value::Integer(_) | Value::Float(_) => Err(error(
+                name,
+                "cannot take the square root of a negative number",
+                span,
+            )),
+            other => Err(type_error(name, &["integer", "float"], other, span)),
         },
         "min" | "max" => numeric_pair(name, &arguments[0], &arguments[1], span),
         "push" => match &arguments[0] {
@@ -184,11 +191,19 @@ fn to_int(value: &Value, span: Span) -> Result<Value, Diagnostic> {
         Value::Integer(_) => Ok(value.clone()),
         Value::Float(number) => Ok(Value::Integer(*number as i64)),
         Value::Bool(flag) => Ok(Value::Integer(i64::from(*flag))),
-        Value::String(text) => text
-            .parse::<i64>()
-            .map(Value::Integer)
-            .map_err(|_| error("int", &format!("cannot convert `{text}` to an integer"), span)),
-        other => Err(type_error("int", &["integer", &"float", &"bool", &"string"], other, span)),
+        Value::String(text) => text.parse::<i64>().map(Value::Integer).map_err(|_| {
+            error(
+                "int",
+                &format!("cannot convert `{text}` to an integer"),
+                span,
+            )
+        }),
+        other => Err(type_error(
+            "int",
+            &["integer", "float", "bool", "string"],
+            other,
+            span,
+        )),
     }
 }
 
@@ -197,11 +212,19 @@ fn to_float(value: &Value, span: Span) -> Result<Value, Diagnostic> {
         Value::Integer(number) => Ok(Value::Float(*number as f64)),
         Value::Float(_) => Ok(value.clone()),
         Value::Bool(flag) => Ok(Value::Float(if *flag { 1.0 } else { 0.0 })),
-        Value::String(text) => text
-            .parse::<f64>()
-            .map(Value::Float)
-            .map_err(|_| error("float", &format!("cannot convert `{text}` to a float"), span)),
-        other => Err(type_error("float", &["integer", &"float", &"bool", &"string"], other, span)),
+        Value::String(text) => text.parse::<f64>().map(Value::Float).map_err(|_| {
+            error(
+                "float",
+                &format!("cannot convert `{text}` to a float"),
+                span,
+            )
+        }),
+        other => Err(type_error(
+            "float",
+            &["integer", "float", "bool", "string"],
+            other,
+            span,
+        )),
     }
 }
 
@@ -212,19 +235,28 @@ fn to_bool(value: &Value, span: Span) -> Result<Value, Diagnostic> {
         Value::String(text) => match text.as_str() {
             "true" => Ok(Value::Bool(true)),
             "false" => Ok(Value::Bool(false)),
-            _ => Err(error("bool", &format!("cannot convert `{text}` to a boolean"), span)),
+            _ => Err(error(
+                "bool",
+                &format!("cannot convert `{text}` to a boolean"),
+                span,
+            )),
         },
-        other => Err(type_error("bool", &["integer", &"bool", &"string"], other, span)),
+        other => Err(type_error(
+            "bool",
+            &["integer", "bool", "string"],
+            other,
+            span,
+        )),
     }
 }
 
 fn numeric_pair(name: &str, left: &Value, right: &Value, span: Span) -> Result<Value, Diagnostic> {
     let ordering = match (left, right) {
-        (Value::Integer(a), Value::Integer(b)) => a.cmp(b),
+        (Value::Integer(a), Value::Integer(b)) => Some(a.cmp(b)),
         (Value::Integer(a), Value::Float(b)) => (*a as f64).partial_cmp(b),
         (Value::Float(a), Value::Integer(b)) => a.partial_cmp(&(*b as f64)),
         (Value::Float(a), Value::Float(b)) => a.partial_cmp(b),
-        _ => return Err(type_error(name, &["integer", &"float"], left, span)),
+        _ => return Err(type_error(name, &["integer", "float"], left, span)),
     };
     let Some(ordering) = ordering else {
         return Err(error(name, "cannot compare these numbers", span));
@@ -244,13 +276,10 @@ fn numeric_pair(name: &str, left: &Value, right: &Value, span: Span) -> Result<V
 fn contains(haystack: &Value, needle: &Value, span: Span) -> Result<Value, Diagnostic> {
     match (haystack, needle) {
         (Value::String(text), Value::String(part)) => Ok(Value::Bool(text.contains(part))),
-        (Value::Array(items), value) => Ok(Value::Bool(items.iter().any(|item| item.equals(value)))),
-        (other, _) => Err(type_error(
-            "contains",
-            &["string", &"array"],
-            other,
-            span,
-        )),
+        (Value::Array(items), value) => {
+            Ok(Value::Bool(items.iter().any(|item| item.equals(value))))
+        }
+        (other, _) => Err(type_error("contains", &["string", "array"], other, span)),
     }
 }
 

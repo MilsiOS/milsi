@@ -2,6 +2,7 @@ use crate::compiler::ast::{AssignOperator, BinaryOperator, Expr, ExprKind};
 use crate::diagnostics::Diagnostic;
 use crate::runtime::values::{Value, apply_binary, apply_unary, logical_operand};
 use crate::runtime::variables::{AssignError, Environment};
+use crate::standard::builtins::{call as call_builtin, check_arity, lookup as lookup_builtin};
 
 use super::Interpreter;
 
@@ -43,10 +44,99 @@ impl Interpreter<'_, '_> {
                 environment,
                 expression.span,
             ),
+            ExprKind::Array(items) => {
+                let mut values = Vec::with_capacity(items.len());
+                for item in items {
+                    values.push(self.evaluate(item, environment)?);
+                }
+                Ok(Value::Array(values))
+            }
+            ExprKind::Index { object, index } => {
+                let target = self.evaluate(object, environment)?;
+                let position = self.evaluate(index, environment)?;
+                self.evaluate_index(target, position, object.span, index.span, expression.span)
+            }
             ExprKind::Call { callee, arguments } => {
                 self.evaluate_call(callee, arguments, environment, expression.span)
             }
         }
+    }
+
+    fn evaluate_input(
+        &mut self,
+        arguments: &[Expr],
+        environment: &mut Environment,
+    ) -> Result<Value, Diagnostic> {
+        let prompt = match arguments.first() {
+            Some(expression) => match self.evaluate(expression, environment)? {
+                Value::String(text) => Some(text),
+                other => {
+                    return Err(Diagnostic::new(
+                        format!(
+                            "`input` expects a string prompt, found {}",
+                            other.type_name()
+                        ),
+                        expression.span,
+                    )
+                    .with_label("prompt must be a string")
+                    .with_help("pass text, for example `input(\"Name: \")`"));
+                }
+            },
+            None => None,
+        };
+        self.read_input(prompt.as_deref())
+    }
+
+    fn evaluate_index(
+        &mut self,
+        target: Value,
+        position: Value,
+        object_span: crate::diagnostics::Span,
+        index_span: crate::diagnostics::Span,
+        span: crate::diagnostics::Span,
+    ) -> Result<Value, Diagnostic> {
+        let items = match target {
+            Value::Array(items) => items,
+            other => {
+                return Err(Diagnostic::new(
+                    format!("cannot index a value of type `{}`", other.type_name()),
+                    object_span,
+                )
+                .with_label("only arrays support indexing")
+                .with_help("use an array literal such as `[1, 2, 3]`"));
+            }
+        };
+        let index = match position {
+            Value::Integer(index) => index,
+            other => {
+                return Err(Diagnostic::new(
+                    format!(
+                        "array index must be an integer, found `{}`",
+                        other.type_name()
+                    ),
+                    index_span,
+                )
+                .with_label("integer index expected")
+                .with_help("use a whole number, for example `items[0]`"));
+            }
+        };
+        let length = items.len() as i64;
+        let resolved = if index < 0 { length + index } else { index };
+        if resolved < 0 || resolved >= length {
+            return Err(Diagnostic::new(
+                format!("index {index} is out of bounds for an array of length {length}"),
+                index_span,
+            )
+            .with_label("index outside the array")
+            .with_help(format!(
+                "valid indexes are 0 to {}",
+                if length == 0 { 0 } else { length - 1 }
+            )));
+        }
+        items
+            .get(resolved as usize)
+            .cloned()
+            .ok_or_else(|| Diagnostic::new("array index is out of bounds", span))
     }
 
     fn evaluate_binary(
@@ -113,7 +203,20 @@ impl Interpreter<'_, '_> {
         environment: &mut Environment,
         call_span: crate::diagnostics::Span,
     ) -> Result<Value, Diagnostic> {
-        let function = if callee == "print" {
+        if callee == "input" {
+            return self.evaluate_input(arguments, environment);
+        }
+        if callee == "print" {
+            let mut evaluated = Vec::with_capacity(arguments.len());
+            for argument in arguments {
+                let value = self.evaluate(argument, environment)?;
+                evaluated.push((value, argument.span));
+            }
+            self.write_print(&evaluated, call_span)?;
+            return Ok(Value::Unit);
+        }
+        let builtin = lookup_builtin(callee);
+        let function = if builtin.is_some() {
             None
         } else {
             Some(self.functions.get(callee).ok_or_else(|| {
@@ -122,16 +225,17 @@ impl Interpreter<'_, '_> {
                     .with_help(format!("declare it with `fn {callee}(...) {{ ... }}`"))
             })?)
         };
-        let mut evaluated = Vec::with_capacity(arguments.len());
+        let mut values = Vec::with_capacity(arguments.len());
         for argument in arguments {
-            let value = self.evaluate(argument, environment)?;
-            evaluated.push((value, argument.span));
+            values.push(self.evaluate(argument, environment)?);
+        }
+        if let Some(builtin) = builtin {
+            check_arity(builtin, values.len(), call_span)?;
+            return call_builtin(callee, values, call_span);
         }
         if let Some(function) = function {
-            let values = evaluated.into_iter().map(|(value, _)| value).collect();
             return self.call_function(function, values, call_span);
         }
-        self.write_print(&evaluated, call_span)?;
         Ok(Value::Unit)
     }
 }

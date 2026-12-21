@@ -1,4 +1,4 @@
-use std::io::Write;
+use std::io::{self, BufRead, Write};
 
 use crate::compiler::ast::{Block, ElseBranch, Expr, FunctionDecl, Program, Stmt, StmtKind};
 use crate::diagnostics::{Diagnostic, Span};
@@ -15,17 +15,27 @@ pub struct Interpreter<'a, 'o> {
     pub(super) functions: FunctionRegistry<'a>,
     global: GlobalScope,
     output: &'o mut dyn Write,
+    input: Box<dyn BufRead>,
     call_depth: usize,
 }
 
 impl<'a, 'o> Interpreter<'a, 'o> {
     pub fn execute(program: &'a Program, output: &'o mut dyn Write) -> Result<(), Diagnostic> {
+        Self::execute_with_input(program, output, Box::new(io::stdin().lock()))
+    }
+
+    pub fn execute_with_input(
+        program: &'a Program,
+        output: &'o mut dyn Write,
+        input: Box<dyn BufRead>,
+    ) -> Result<(), Diagnostic> {
         let environment = Environment::new();
         let global = environment.global();
         let mut interpreter = Self {
             functions: FunctionRegistry::new(program),
             global,
             output,
+            input,
             call_depth: 0,
         };
         interpreter.run(program, environment)
@@ -206,6 +216,24 @@ impl<'a, 'o> Interpreter<'a, 'o> {
         call_span: Span,
     ) -> Result<(), Diagnostic> {
         print_builtin(arguments, call_span, self.output)
+    }
+
+    pub(super) fn read_input(&mut self, prompt: Option<&str>) -> Result<Value, Diagnostic> {
+        if let Some(prompt) = prompt {
+            write!(self.output, "{prompt}")
+                .and_then(|_| self.output.flush())
+                .map_err(|error| {
+                    Diagnostic::without_span(format!("failed to write the input prompt: {error}"))
+                })?;
+        }
+        let mut line = String::new();
+        self.input.read_line(&mut line).map_err(|error| {
+            Diagnostic::without_span(format!("failed to read the standard input: {error}"))
+        })?;
+        while line.ends_with('\n') || line.ends_with('\r') {
+            line.pop();
+        }
+        Ok(Value::String(line))
     }
 }
 

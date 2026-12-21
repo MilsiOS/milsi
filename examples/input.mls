@@ -1,0 +1,15 @@
+let name = input("What is your name? ")
+print("Hello, {}!", name)
+
+let text = input("Type a number: ")
+let number = int(text)
+print("Double of {} is {}", number, number * 2)
+
+let mut total = 0
+let mut count = 0
+while count < 3 {
+    let value = int(input("Next number: "))
+    total += value
+    count += 1
+}
+print("Sum: {}", total)

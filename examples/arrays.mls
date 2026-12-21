@@ -1,0 +1,18 @@
+let numbers = [3, 8, 1, 6]
+print("All numbers: {}", numbers)
+print("First element: {}", numbers[0])
+print("Last element: {}", numbers[-1])
+print("Length: {}", len(numbers))
+
+let mut total = 0
+let mut index = 0
+while index < len(numbers) {
+    total += numbers[index]
+    index += 1
+}
+print("Total: {}", total)
+
+let added = push(numbers, 10)
+print("After push: {}", added)
+print("Contains 8: {}", contains(numbers, 8))
+print("Max: {}", max(3, 8))

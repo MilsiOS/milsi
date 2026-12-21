@@ -1,6 +1,18 @@
 mod common;
 
-use common::{compile_errors, render, run, runtime_error};
+use std::io::Cursor;
+
+use common::{compile_errors, compile_source, render, run, runtime_error};
+use milsi::runtime::Interpreter;
+
+fn run_with_input(source: &str, input: &str) -> String {
+    let program = compile_source(source).expect("source must compile");
+    let mut output = Vec::new();
+    let reader = Cursor::new(input.as_bytes().to_vec());
+    Interpreter::execute_with_input(&program, &mut output, Box::new(reader))
+        .expect("program must run");
+    String::from_utf8(output).expect("program output must be valid UTF-8")
+}
 
 #[test]
 fn reads_specification_examples() {
@@ -331,6 +343,37 @@ print(реакция)
     assert_eq!(
         run(source).unwrap(),
         "Привет, мир! 🌍 Меня зовут Александр\n🚀 + 💻 = ❤️\n"
+    );
+}
+
+#[test]
+fn reads_input_with_and_without_a_prompt() {
+    let source = r#"
+let name = input("Name: ")
+let color = input()
+print("Hello, {}", name)
+print("Color: {}", color)
+"#;
+    assert_eq!(
+        run_with_input(source, "Milsi\nblue\n"),
+        "Name: Hello, Milsi\nColor: blue\n"
+    );
+    assert_eq!(run_with_input(source, "\n\n"), "Name: Hello, \nColor: \n");
+}
+
+#[test]
+fn input_returns_an_empty_string_at_end_of_file() {
+    let source = "let text = input()\nprint(\"got {}\", text)\n";
+    assert_eq!(run_with_input(source, ""), "got \n");
+}
+
+#[test]
+fn input_requires_a_string_prompt() {
+    let diagnostic = runtime_error("let text = input(42)\n");
+    assert!(
+        diagnostic.message.contains("string prompt"),
+        "{}",
+        diagnostic.message
     );
 }
 
@@ -687,4 +730,62 @@ print(dive(0))
     let error = runtime_error(source);
     assert!(error.message.contains("maximum call depth of 64 exceeded"));
     assert!(error.label.as_deref().is_some());
+}
+
+#[test]
+fn supports_arrays_indexing_and_builtin_functions() {
+    let source = r#"
+let numbers = [1, 2, 3]
+print("{}", numbers[0] + numbers[2])
+print("{}", len(numbers))
+print("{}", numbers)
+let names = ["alpha", "beta"]
+print("{}", names[-1])
+print("{}", contains(names, "alpha"))
+let more = push(numbers, 4)
+print("{}", len(more))
+print("{}", type(more))
+print("{}", first(numbers))
+print("{}", last(numbers))
+print("{}", max(2, 9))
+print("{}", min(2.5, 1))
+"#;
+    assert_eq!(
+        run(source).unwrap(),
+        "4\n3\n[1, 2, 3]\nbeta\ntrue\n4\narray\n1\n3\n9\n1\n"
+    );
+}
+
+#[test]
+fn reports_array_index_errors() {
+    let out_of_bounds = runtime_error("let items = [1, 2]\nprint(items[5])\n");
+    assert!(
+        out_of_bounds.message.contains("out of bounds"),
+        "{}",
+        out_of_bounds.message
+    );
+
+    let wrong_type = runtime_error("let value = 1\nprint(value[0])\n");
+    assert!(
+        wrong_type.message.contains("cannot index"),
+        "{}",
+        wrong_type.message
+    );
+
+    let wrong_index = runtime_error("let items = [1]\nprint(items[\"zero\"])\n");
+    assert!(
+        wrong_index.message.contains("must be an integer"),
+        "{}",
+        wrong_index.message
+    );
+}
+
+#[test]
+fn reports_builtin_arity_errors() {
+    let errors = compile_errors("print(len())\n");
+    assert!(
+        errors[0].message.contains("`len` expects 1 argument"),
+        "{}",
+        errors[0].message
+    );
 }
