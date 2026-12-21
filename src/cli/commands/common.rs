@@ -1,6 +1,6 @@
 use std::env;
 use std::fs;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
 use crate::compiler::ast::Program;
@@ -36,6 +36,42 @@ pub fn load_source(project: &Project) -> Result<SourceFile, ExitCode> {
         Err(error) => {
             eprintln!("error: failed to read entry file `{ENTRY_FILE}`: {error}");
             eprintln!("   = help: a Milsi project must contain `{ENTRY_FILE}`");
+            Err(failure())
+        }
+    }
+}
+
+pub struct SourceTarget {
+    pub name: String,
+    pub label: String,
+    pub source: SourceFile,
+}
+
+pub fn load_target(file: Option<&Path>) -> Result<SourceTarget, ExitCode> {
+    let Some(path) = file else {
+        let project = load_project()?;
+        let source = load_source(&project)?;
+        return Ok(SourceTarget {
+            name: project.name().to_string(),
+            label: format!(
+                "{} v{} (edition {})",
+                project.name(),
+                project.version(),
+                project.edition()
+            ),
+            source,
+        });
+    };
+
+    match SourceFile::read(path) {
+        Ok(source) => Ok(SourceTarget {
+            name: path.display().to_string(),
+            label: path.display().to_string(),
+            source,
+        }),
+        Err(error) => {
+            eprintln!("error: failed to read `{}`: {error}", path.display());
+            eprintln!("   = help: pass the path to an existing `.mls` file");
             Err(failure())
         }
     }

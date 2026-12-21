@@ -14,7 +14,7 @@ pub fn elapsed(started: Instant) -> String {
 }
 
 pub fn status(label: &str, message: &str) {
-    eprintln!("{}", paint(&format!("{:>12} {label}", message), GREEN));
+    eprintln!("{}", paint(&format!("{label:>12} {message}"), GREEN));
 }
 
 pub fn note(message: &str) {

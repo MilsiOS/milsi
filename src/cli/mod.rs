@@ -1,19 +1,26 @@
 pub mod arguments;
 mod commands;
+pub mod status;
 
 use std::process::ExitCode;
 
 use clap::Parser;
 
+use crate::console;
+
 use arguments::{Cli, Command};
 
 pub fn run() -> ExitCode {
+    console::init();
     let cli = Cli::parse();
     match cli.command {
         Command::New(arguments) => commands::new(arguments),
         Command::Run(arguments) => commands::run(arguments),
-        Command::Check => commands::check(),
+        Command::Check(arguments) => commands::check(arguments),
         Command::Build => commands::build(),
+        Command::Fmt => commands::fmt(),
+        Command::Doc => commands::doc(),
+        Command::Clean => commands::clean(),
         Command::SelfUpdate(arguments) => commands::self_update(arguments),
     }
 }

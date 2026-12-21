@@ -2,32 +2,25 @@ use std::io::{self, Write};
 use std::process::ExitCode;
 
 use crate::cli::arguments::RunArgs;
+use crate::cli::status;
 use crate::diagnostics::render_diagnostic;
 use crate::runtime::Interpreter;
 
-use super::common::{compile_or_report, failure, load_project, load_source};
+use super::common::{compile_or_report, failure, load_target};
 
 pub fn execute(arguments: RunArgs) -> ExitCode {
-    let project = match load_project() {
-        Ok(project) => project,
+    let target = match load_target(arguments.file.as_deref()) {
+        Ok(target) => target,
         Err(code) => return code,
     };
-    let source = match load_source(&project) {
-        Ok(source) => source,
-        Err(code) => return code,
-    };
-    let program = match compile_or_report(&source) {
+    let started = status::start();
+    let program = match compile_or_report(&target.source) {
         Ok(program) => program,
         Err(code) => return code,
     };
 
     if !arguments.quiet {
-        eprintln!(
-            "     Running {} v{} (edition {})",
-            project.name(),
-            project.version(),
-            project.edition()
-        );
+        status::status("Running", &target.label);
     }
 
     let stdout = io::stdout();
@@ -37,9 +30,14 @@ pub fn execute(arguments: RunArgs) -> ExitCode {
     drop(output);
 
     match result {
-        Ok(()) => ExitCode::SUCCESS,
+        Ok(()) => {
+            if !arguments.quiet {
+                status::status("Finished", &status::elapsed(started));
+            }
+            ExitCode::SUCCESS
+        }
         Err(diagnostic) => {
-            eprintln!("{}", render_diagnostic(&diagnostic, Some(&source)));
+            eprintln!("{}", render_diagnostic(&diagnostic, Some(&target.source)));
             failure()
         }
     }

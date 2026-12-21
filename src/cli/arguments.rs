@@ -26,12 +26,18 @@ pub enum Command {
         name = "check",
         about = "Check the current Milsi project without running it"
     )]
-    Check,
+    Check(CheckArgs),
     #[command(
         name = "build",
         about = "Check the project and create a build artifact"
     )]
     Build,
+    #[command(name = "fmt", about = "Format the project source file")]
+    Fmt,
+    #[command(name = "doc", about = "Generate HTML documentation into target/doc")]
+    Doc,
+    #[command(name = "clean", about = "Remove the target directory")]
+    Clean,
     #[command(name = "self-update", about = "Update milsi to the latest version")]
     SelfUpdate(SelfUpdateArgs),
 }
@@ -52,11 +58,25 @@ pub struct NewArgs {
 #[derive(Debug, Args)]
 pub struct RunArgs {
     #[arg(
+        value_name = "FILE",
+        help = "Run a single .mls file instead of the project entry file"
+    )]
+    pub file: Option<PathBuf>,
+    #[arg(
         short,
         long,
         help = "Suppress CLI status messages and show only program output and errors"
     )]
     pub quiet: bool,
+}
+
+#[derive(Debug, Args)]
+pub struct CheckArgs {
+    #[arg(
+        value_name = "FILE",
+        help = "Check a single .mls file instead of the project entry file"
+    )]
+    pub file: Option<PathBuf>,
 }
 
 #[derive(Debug, Args)]
