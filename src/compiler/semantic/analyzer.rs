@@ -4,6 +4,7 @@ use crate::compiler::ast::{
     Block, ElseBranch, Expr, ExprKind, FunctionDecl, Program, Stmt, StmtKind,
 };
 use crate::diagnostics::{Diagnostic, Span};
+use crate::standard::builtins::{check_arity, lookup as lookup_builtin};
 
 use super::scope::{Binding, BindingKind, ScopeStack};
 
@@ -53,10 +54,13 @@ impl SemanticAnalyzer {
 
     fn collect_functions(&mut self, program: &Program) {
         for function in program.functions() {
-            if function.name == "print" {
+            if let Some(builtin) = lookup_builtin(&function.name) {
                 self.diagnostics.push(
                     Diagnostic::new(
-                        "`print` is a builtin function and cannot be redefined",
+                        format!(
+                            "`{}` is a builtin function and cannot be redefined",
+                            builtin.name
+                        ),
                         function.name_span,
                     )
                     .with_label("reserved builtin name")
@@ -218,9 +222,18 @@ impl SemanticAnalyzer {
         match &expression.kind {
             ExprKind::Integer(_) | ExprKind::Float(_) | ExprKind::Bool(_) | ExprKind::String(_) => {
             }
+            ExprKind::Array(items) => {
+                for item in items {
+                    self.analyze_expression(item);
+                }
+            }
+            ExprKind::Index { object, index } => {
+                self.analyze_expression(object);
+                self.analyze_expression(index);
+            }
             ExprKind::Variable(name) => {
                 if self.scopes.lookup(name).is_none() {
-                    let help = if self.functions.contains_key(name) {
+                    let help = if lookup_builtin(name).is_some() || self.functions.contains_key(name) {
                         format!("`{name}` is a function; call it as `{name}(...)`")
                     } else {
                         format!("declare it first with `let {name} = ...`")

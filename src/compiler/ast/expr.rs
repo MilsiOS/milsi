@@ -18,6 +18,7 @@ pub enum ExprKind {
     Float(f64),
     Bool(bool),
     String(String),
+    Array(Vec<Expr>),
     Variable(String),
     Unary {
         operator: UnaryOperator,
@@ -37,6 +38,10 @@ pub enum ExprKind {
     Call {
         callee: String,
         arguments: Vec<Expr>,
+    },
+    Index {
+        object: Box<Expr>,
+        index: Box<Expr>,
     },
 }
 

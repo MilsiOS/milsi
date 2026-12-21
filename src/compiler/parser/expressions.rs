@@ -142,6 +142,28 @@ impl Parser<'_> {
     }
 
     fn parse_primary(&mut self) -> Result<Expr, Diagnostic> {
+        let mut expression = self.parse_atom()?;
+        while self.check(&TokenKind::LeftBracket) {
+            self.advance();
+            let index = self.parse_expression()?;
+            let close = self.expect(
+                &TokenKind::RightBracket,
+                "expected `]` after index",
+                "index expression is missing `]`",
+            )?;
+            let span = expression.span.join(close.span);
+            expression = Expr::new(
+                ExprKind::Index {
+                    object: Box::new(expression),
+                    index: Box::new(index),
+                },
+                span,
+            );
+        }
+        Ok(expression)
+    }
+
+    fn parse_atom(&mut self) -> Result<Expr, Diagnostic> {
         let token = self.advance();
         let span = token.span;
         match token.kind {
@@ -151,6 +173,26 @@ impl Parser<'_> {
             TokenKind::True => Ok(Expr::new(ExprKind::Bool(true), span)),
             TokenKind::False => Ok(Expr::new(ExprKind::Bool(false), span)),
             TokenKind::Identifier(name) => self.parse_identifier(name, span),
+            TokenKind::LeftBracket => {
+                let mut items = Vec::new();
+                if !self.check(&TokenKind::RightBracket) {
+                    loop {
+                        items.push(self.parse_expression()?);
+                        if !self.consume(&TokenKind::Comma) {
+                            break;
+                        }
+                        if self.check(&TokenKind::RightBracket) {
+                            break;
+                        }
+                    }
+                }
+                let close = self.expect(
+                    &TokenKind::RightBracket,
+                    "expected `]` after array elements",
+                    "array literal is missing `]`",
+                )?;
+                Ok(Expr::new(ExprKind::Array(items), span.join(close.span)))
+            }
             TokenKind::LeftParen => {
                 let inner = self.parse_expression()?;
                 let close = self.expect(

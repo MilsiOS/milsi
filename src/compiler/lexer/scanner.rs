@@ -268,6 +268,8 @@ impl<'a> Lexer<'a> {
             ('!', _) => Some((TokenKind::Bang, 1)),
             ('(', _) => Some((TokenKind::LeftParen, 1)),
             (')', _) => Some((TokenKind::RightParen, 1)),
+            ('[', _) => Some((TokenKind::LeftBracket, 1)),
+            (']', _) => Some((TokenKind::RightBracket, 1)),
             ('{', _) => Some((TokenKind::LeftBrace, 1)),
             ('}', _) => Some((TokenKind::RightBrace, 1)),
             (',', _) => Some((TokenKind::Comma, 1)),

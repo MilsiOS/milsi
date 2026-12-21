@@ -5,46 +5,33 @@ on:
     tags:
       - 'v*'
 
+permissions:
+  contents: write
+
 env:
   CARGO_TERM_COLOR: always
 
 jobs:
-  create_release:
-    runs-on: ubuntu-latest
-    outputs:
-      upload_url: ${{ steps.create_release.outputs.upload_url }}
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Create GitHub Release
-        id: create_release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          name: Milsi ${{ github.ref_name }}
-          draft: false
-          prerelease: false
-        env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
-
   build:
-    needs: create_release
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
             target: x86_64-unknown-linux-gnu
+            binary: milsi
             asset_name: milsi-x86_64-unknown-linux-gnu
           - os: ubuntu-latest
             target: aarch64-unknown-linux-gnu
+            binary: milsi
             asset_name: milsi-aarch64-unknown-linux-gnu
           - os: windows-latest
             target: x86_64-pc-windows-msvc
+            binary: milsi.exe
             asset_name: milsi-x86_64-pc-windows-msvc.exe
           - os: windows-latest
             target: aarch64-pc-windows-msvc
+            binary: milsi.exe
             asset_name: milsi-aarch64-pc-windows-msvc.exe
     runs-on: ${{ matrix.os }}
     steps:
@@ -64,12 +51,6 @@ jobs:
             ~/.cargo/git
           key: ${{ runner.os }}-cargo-${{ hashFiles('Cargo.lock') }}
 
-      - name: Cache cargo target
-        uses: actions/cache@v4
-        with:
-          path: target
-          key: ${{ runner.os }}-cargo-target-${{ matrix.target }}-${{ hashFiles('Cargo.lock') }}
-
       - name: Install linker dependencies (Linux)
         if: runner.os == 'Linux'
         run: |
@@ -85,16 +66,18 @@ jobs:
 
       - name: Prepare asset
         run: |
-          mkdir -p dist
-          cp target/${{ matrix.target }}/release/milsi* dist/${{ matrix.asset_name }}
+          mkdir dist
+          cp target/${{ matrix.target }}/release/${{ matrix.binary }} dist/${{ matrix.asset_name }}
 
       - name: Upload asset to release
         uses: softprops/action-gh-release@v2
         with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
+          tag_name: ${{ github.ref_name }}
+          name: Milsi ${{ github.ref_name }}
           files: dist/${{ matrix.asset_name }}
+          token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   generate-latest:
     needs: build
@@ -106,20 +89,13 @@ jobs:
       - name: Generate latest.json
         run: |
           TAG="${{ github.ref_name }}"
-          echo "{
-            \"tag\": \"${TAG}\",
-            \"assets\": {
-              \"x86_64-unknown-linux-gnu\": \"https://github.com/MilsiOS/milsi/releases/download/${TAG}/milsi-x86_64-unknown-linux-gnu\",
-              \"aarch64-unknown-linux-gnu\": \"https://github.com/MilsiOS/milsi/releases/download/${TAG}/milsi-aarch64-unknown-linux-gnu\",
-              \"x86_64-pc-windows-msvc\": \"https://github.com/MilsiOS/milsi/releases/download/${TAG}/milsi-x86_64-pc-windows-msvc.exe\",
-              \"aarch64-pc-windows-msvc\": \"https://github.com/MilsiOS/milsi/releases/download/${TAG}/milsi-aarch64-pc-windows-msvc.exe\"
-            }
-          }" > latest.json
+          printf '{\n  "tag": "%s",\n  "assets": {\n    "x86_64-unknown-linux-gnu": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-x86_64-unknown-linux-gnu",\n    "aarch64-unknown-linux-gnu": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-aarch64-unknown-linux-gnu",\n    "x86_64-pc-windows-msvc": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-x86_64-pc-windows-msvc.exe",\n    "aarch64-pc-windows-msvc": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-aarch64-pc-windows-msvc.exe"\n  }\n}\n' "$TAG" "$TAG" "$TAG" "$TAG" "$TAG" > latest.json
 
       - name: Upload latest.json to release
         uses: softprops/action-gh-release@v2
         with:
-          upload_url: ${{ needs.create_release.outputs.upload_url }}
+          tag_name: ${{ github.ref_name }}
           files: latest.json
+          token: ${{ secrets.GITHUB_TOKEN }}
         env:
-          GITHUB_TOKEN: ${{ secrets.GH_PAT }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

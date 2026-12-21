@@ -6,6 +6,7 @@ pub enum Value {
     Float(f64),
     Bool(bool),
     String(String),
+    Array(Vec<Value>),
     Unit,
 }
 
@@ -16,6 +17,7 @@ impl Value {
             Value::Float(_) => "float",
             Value::Bool(_) => "boolean",
             Value::String(_) => "string",
+            Value::Array(_) => "array",
             Value::Unit => "unit",
         }
     }
@@ -26,6 +28,10 @@ impl Value {
             Value::Float(value) => value.to_string(),
             Value::Bool(value) => value.to_string(),
             Value::String(value) => value.clone(),
+            Value::Array(values) => {
+                let items: Vec<String> = values.iter().map(Value::display_string).collect();
+                format!("[{}]", items.join(", "))
+            }
             Value::Unit => "()".to_string(),
         }
     }
@@ -38,6 +44,9 @@ impl Value {
             (Value::Float(left), Value::Integer(right)) => *left == (*right as f64),
             (Value::Bool(left), Value::Bool(right)) => left == right,
             (Value::String(left), Value::String(right)) => left == right,
+            (Value::Array(left), Value::Array(right)) => {
+                left.len() == right.len() && left.iter().zip(right).all(|(a, b)| a.equals(b))
+            }
             (Value::Unit, Value::Unit) => true,
             _ => false,
         }

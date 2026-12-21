@@ -1,6 +1,6 @@
 [package]
 name = "milsi"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "The Milsi programming language: compiler frontend, interpreter and command-line tool"
 license = "MIT"
