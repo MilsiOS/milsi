@@ -1,6 +1,6 @@
 name = "milsi"
 description = "Tree-sitter grammar and syntax highlighting for the Milsi programming language"
-version = "0.1.0"
+version = "0.1.1"
 authors = ["Milsi contributors"]
 repository = "https://github.com/milsi-lang/milsi"
 license = "MIT"

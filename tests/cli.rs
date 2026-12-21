@@ -325,5 +325,5 @@ fn reports_missing_entry_file_and_uses_clear_usage_exit_codes() {
 
     let version = milsi(temp.path(), &["--version"]);
     let (out, _) = success(&version);
-    assert!(out.contains("milsi 0.1.0"), "{out}");
+    assert!(out.contains("milsi 0.1.1"), "{out}");
 }
