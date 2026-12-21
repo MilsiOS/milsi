@@ -50,13 +50,13 @@ fn new_run_check_and_build_starter_project() {
     assert!(project_dir.join("src").join("main.mls").is_file());
     let manifest = fs::read_to_string(project_dir.join("milsi.yaml")).unwrap();
     assert!(manifest.contains("name: \"hello\""), "{manifest}");
-    assert!(manifest.contains("version: \"0.1.0\""), "{manifest}");
+    assert!(manifest.contains("version: \"0.2.0\""), "{manifest}");
     assert!(manifest.contains("edition: \"2026\""), "{manifest}");
     assert!(manifest.contains("dependencies: {}"), "{manifest}");
 
     let (out, err) = success(&milsi(&project_dir, &["run"]));
     assert_eq!(out, "Hello, Milsi!\n");
-    assert!(err.contains("Running hello v0.1.0 (edition 2026)"), "{err}");
+    assert!(err.contains("Running hello v0.2.0 (edition 2026)"), "{err}");
 
     let (out, err) = success(&milsi(&project_dir, &["run", "-q"]));
     assert_eq!(out, "Hello, Milsi!\n");
@@ -71,7 +71,7 @@ fn new_run_check_and_build_starter_project() {
     let (out, err) = success(&milsi(&project_dir, &["check"]));
     assert_eq!(out, "");
     assert!(
-        err.contains("Checking hello v0.1.0 (edition 2026)"),
+        err.contains("Checking hello v0.2.0 (edition 2026)"),
         "{err}"
     );
     assert!(err.contains("Checked hello: no errors found"), "{err}");
@@ -79,14 +79,14 @@ fn new_run_check_and_build_starter_project() {
     let (out, err) = success(&milsi(&project_dir, &["build"]));
     assert_eq!(out, "");
     assert!(
-        err.contains("Building hello v0.1.0 (edition 2026)"),
+        err.contains("Building hello v0.2.0 (edition 2026)"),
         "{err}"
     );
-    assert!(err.contains("Built target/milsi/hello-0.1.0.mls"), "{err}");
+    assert!(err.contains("Built target/milsi/hello-0.2.0.mls"), "{err}");
     let artifact = project_dir
         .join("target")
         .join("milsi")
-        .join("hello-0.1.0.mls");
+        .join("hello-0.2.0.mls");
     let artifact_manifest = project_dir
         .join("target")
         .join("milsi")
@@ -176,7 +176,7 @@ fn check_rejects_errors_without_executing_program() {
         !project
             .join("target")
             .join("milsi")
-            .join("broken-0.1.0.mls")
+            .join("broken-0.2.0.mls")
             .exists()
     );
 }
@@ -208,7 +208,7 @@ fn run_reports_runtime_errors_and_quiet_mode_hides_status() {
     assert_eq!(stdout(&normal), "before\n");
     let err = stderr(&normal);
     assert!(
-        err.contains("Running runtime v0.1.0 (edition 2026)"),
+        err.contains("Running runtime v0.2.0 (edition 2026)"),
         "{err}"
     );
     assert!(err.contains("error: division by zero"), "{err}");
@@ -255,7 +255,7 @@ fn reports_missing_and_invalid_project_configuration() {
     fs::create_dir_all(project.join("src")).unwrap();
     fs::write(
         project.join("milsi.yaml"),
-        "project:\n  version: \"0.1.0\"\n  edition: \"2026\"\n\ndependencies: {}\n",
+        "project:\n  version: \"0.2.0\"\n  edition: \"2026\"\n\ndependencies: {}\n",
     )
     .unwrap();
     fs::write(project.join("src").join("main.mls"), "print(\"never\")\n").unwrap();
@@ -325,5 +325,57 @@ fn reports_missing_entry_file_and_uses_clear_usage_exit_codes() {
 
     let version = milsi(temp.path(), &["--version"]);
     let (out, _) = success(&version);
-    assert!(out.contains("milsi 0.1.1"), "{out}");
+    assert!(out.contains("milsi 0.2.0"), "{out}");
+}
+
+#[test]
+fn formats_documents_and_cleans_the_project() {
+    let temp = TempDir::new("cli-tooling");
+    success(&milsi(temp.path(), &["new", "tooling"]));
+    let project = temp.path().join("tooling");
+    fs::write(
+        project.join("src").join("main.mls"),
+        "fn main() {\nlet name=\"Milsi\"\nprint(\"Hello, {}!\",name)\n}\n",
+    )
+    .unwrap();
+
+    let (_, err) = success(&milsi(&project, &["fmt"]));
+    assert!(err.contains("Formatted src/main.mls"), "{err}");
+    let formatted = fs::read_to_string(project.join("src").join("main.mls")).unwrap();
+    assert!(formatted.contains("    let name"), "{formatted}");
+
+    success(&milsi(&project, &["build"]));
+    let (_, err) = success(&milsi(&project, &["doc"]));
+    assert!(err.contains("target/doc/index.html"), "{err}");
+    let document =
+        fs::read_to_string(project.join("target").join("doc").join("index.html")).unwrap();
+    assert!(document.contains("<code>main()</code>"), "{document}");
+
+    let (_, err) = success(&milsi(&project, &["clean"]));
+    assert!(err.contains("Removed target"), "{err}");
+    assert!(!project.join("target").exists());
+
+    let (out, _) = success(&milsi(&project, &["run", "-q"]));
+    assert_eq!(out, "Hello, Milsi!\n");
+}
+
+#[test]
+fn runs_and_checks_a_standalone_source_file() {
+    let temp = TempDir::new("cli-file");
+    let script = temp.path().join("script.mls");
+    fs::write(&script, "print(\"from file\")\n").unwrap();
+
+    let (out, err) = success(&milsi(temp.path(), &["run", "script.mls"]));
+    assert_eq!(out, "from file\n");
+    assert!(err.contains("Running script.mls"), "{err}");
+
+    let (out, _) = success(&milsi(temp.path(), &["run", "-q", "script.mls"]));
+    assert_eq!(out, "from file\n");
+
+    let (_, err) = success(&milsi(temp.path(), &["check", "script.mls"]));
+    assert!(err.contains("Checked"), "{err}");
+
+    let missing = milsi(temp.path(), &["run", "missing.mls"]);
+    assert!(!missing.status.success());
+    assert!(stderr(&missing).contains("failed to read `missing.mls`"));
 }
