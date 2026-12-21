@@ -83,6 +83,23 @@ jobs:
         with:
           tag_name: ${{ github.ref_name }}
           name: Milsi ${{ github.ref_name }}
+          body: |
+            Milsi ${{ github.ref_name }} for Linux and Windows.
+
+            Windows: download `milsi-setup-x86_64-pc-windows-msvc.exe` and run it.
+            Linux x86_64: download `milsi-setup-x86_64-unknown-linux-gnu`, then run `chmod +x` on the file and start it.
+            Linux arm64: use the `aarch64` files.
+
+            The `milsi-*` files are the language itself. The `milsi-setup-*` files install it and change your PATH.
+            `latest.json` lists the download links for the self-update command.
+
+            First steps after installation:
+
+            ```
+            milsi new hello
+            cd hello
+            milsi run
+            ```
           files: dist/*
           token: ${{ secrets.GITHUB_TOKEN }}
         env:
@@ -98,7 +115,7 @@ jobs:
       - name: Generate latest.json
         run: |
           TAG="${{ github.ref_name }}"
-          printf '{\n  "tag": "%s",\n  "assets": {\n    "x86_64-unknown-linux-gnu": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-x86_64-unknown-linux-gnu",\n    "aarch64-unknown-linux-gnu": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-aarch64-unknown-linux-gnu",\n    "x86_64-pc-windows-msvc": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-x86_64-pc-windows-msvc.exe",\n    "aarch64-pc-windows-msvc": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-aarch64-pc-windows-msvc.exe"\n  }\n}\n' "$TAG" "$TAG" "$TAG" "$TAG" "$TAG" > latest.json
+          printf '{\n  "tag": "%s",\n  "assets": {\n    "x86_64-unknown-linux-gnu": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-x86_64-unknown-linux-gnu",\n    "aarch64-unknown-linux-gnu": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-aarch64-unknown-linux-gnu",\n    "x86_64-pc-windows-msvc": "https://github.com/MilsiOS/milsi/releases/download/%s/milsi-x86_64-pc-windows-msvc.exe"\n  }\n}\n' "$TAG" "$TAG" "$TAG" "$TAG" > latest.json
 
       - name: Upload latest.json to release
         uses: softprops/action-gh-release@v2
