@@ -17,12 +17,30 @@ pub fn status(label: &str, message: &str) {
     eprintln!("{}", paint(&format!("{label:>12} {message}"), GREEN));
 }
 
-pub fn note(message: &str) {
-    eprintln!("{}", paint(&format!("note: {message}"), CYAN));
+pub fn compiling(message: &str) {
+    status("Compiling", message);
 }
 
-pub fn created(message: &str) {
-    println!("{}", paint(&format!("{:>12} {message}", "Creating"), GREEN));
+pub fn checking(message: &str) {
+    status("Checking", message);
+}
+
+pub fn finished(started: Instant) {
+    status(
+        "Finished",
+        &format!(
+            "`dev` profile [unoptimized + debuginfo] target(s) {}",
+            elapsed(started)
+        ),
+    );
+}
+
+pub fn running(target: &str) {
+    status("Running", &format!("`{target}`"));
+}
+
+pub fn note(message: &str) {
+    eprintln!("{}", paint(&format!("note: {message}"), CYAN));
 }
 
 pub fn generated(path: &str) {

@@ -2,19 +2,21 @@ use std::path::Path;
 use std::process::ExitCode;
 
 use crate::cli::arguments::NewArgs;
+use crate::cli::status;
 use crate::project::create_project;
 
 use super::common::{failure, report_project_error};
 
 pub fn execute(arguments: NewArgs) -> ExitCode {
     match create_project(&arguments.path, &arguments.edition) {
-        Ok(path) => {
-            let name = project_name(&arguments.path);
-            println!("Created Milsi project `{name}` at {}", path.display());
-            println!();
-            println!("Next steps:");
-            println!("  cd {}", path.display());
-            println!("  milsi run");
+        Ok(_) => {
+            status::status(
+                "Creating",
+                &format!(
+                    "binary (application) `{}` package",
+                    project_name(&arguments.path)
+                ),
+            );
             ExitCode::SUCCESS
         }
         Err(error) => {

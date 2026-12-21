@@ -41,9 +41,29 @@ pub fn load_source(project: &Project) -> Result<SourceFile, ExitCode> {
     }
 }
 
+pub fn package_label(project: &Project) -> String {
+    format!(
+        "{} v{} ({})",
+        project.name(),
+        project.version(),
+        display_path(project.root())
+    )
+}
+
+fn display_path(path: &Path) -> String {
+    let text = path.display().to_string();
+    match text.strip_prefix(r"\\?\UNC\") {
+        Some(rest) => format!(r"\\{rest}"),
+        None => text
+            .strip_prefix(r"\\?\")
+            .map(|rest| rest.to_string())
+            .unwrap_or(text),
+    }
+}
+
 pub struct SourceTarget {
-    pub name: String,
-    pub label: String,
+    pub package: String,
+    pub running: String,
     pub source: SourceFile,
 }
 
@@ -52,21 +72,16 @@ pub fn load_target(file: Option<&Path>) -> Result<SourceTarget, ExitCode> {
         let project = load_project()?;
         let source = load_source(&project)?;
         return Ok(SourceTarget {
-            name: project.name().to_string(),
-            label: format!(
-                "{} v{} (edition {})",
-                project.name(),
-                project.version(),
-                project.edition()
-            ),
+            package: package_label(&project),
+            running: ENTRY_FILE.to_string(),
             source,
         });
     };
 
     match SourceFile::read(path) {
         Ok(source) => Ok(SourceTarget {
-            name: path.display().to_string(),
-            label: path.display().to_string(),
+            package: format!("{} ({})", path.display(), display_path(&directory(path))),
+            running: path.display().to_string(),
             source,
         }),
         Err(error) => {
@@ -74,6 +89,13 @@ pub fn load_target(file: Option<&Path>) -> Result<SourceTarget, ExitCode> {
             eprintln!("   = help: pass the path to an existing `.mls` file");
             Err(failure())
         }
+    }
+}
+
+fn directory(path: &Path) -> PathBuf {
+    match path.parent() {
+        Some(parent) if !parent.as_os_str().is_empty() => parent.to_path_buf(),
+        _ => env::current_dir().unwrap_or_else(|_| PathBuf::from(".")),
     }
 }
 

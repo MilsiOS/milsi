@@ -14,13 +14,16 @@ pub fn execute(arguments: RunArgs) -> ExitCode {
         Err(code) => return code,
     };
     let started = status::start();
+    if !arguments.quiet {
+        status::compiling(&target.package);
+    }
     let program = match compile_or_report(&target.source) {
         Ok(program) => program,
         Err(code) => return code,
     };
-
     if !arguments.quiet {
-        status::status("Running", &target.label);
+        status::finished(started);
+        status::running(&target.running);
     }
 
     let stdout = io::stdout();
@@ -30,12 +33,7 @@ pub fn execute(arguments: RunArgs) -> ExitCode {
     drop(output);
 
     match result {
-        Ok(()) => {
-            if !arguments.quiet {
-                status::status("Finished", &status::elapsed(started));
-            }
-            ExitCode::SUCCESS
-        }
+        Ok(()) => ExitCode::SUCCESS,
         Err(diagnostic) => {
             eprintln!("{}", render_diagnostic(&diagnostic, Some(&target.source)));
             failure()

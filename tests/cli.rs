@@ -38,12 +38,12 @@ fn new_run_check_and_build_starter_project() {
     let temp = TempDir::new("cli-starter");
 
     let created = milsi(temp.path(), &["new", "hello"]);
-    let (out, _) = success(&created);
+    let (out, err) = success(&created);
+    assert_eq!(out, "");
     assert!(
-        out.contains("Created Milsi project `hello` at hello"),
-        "{out}"
+        err.contains("Creating binary (application) `hello` package"),
+        "{err}"
     );
-    assert!(out.contains("milsi run"), "{out}");
 
     let project_dir = temp.path().join("hello");
     assert!(project_dir.join("milsi.yaml").is_file());
@@ -56,7 +56,12 @@ fn new_run_check_and_build_starter_project() {
 
     let (out, err) = success(&milsi(&project_dir, &["run"]));
     assert_eq!(out, "Hello, Milsi!\n");
-    assert!(err.contains("Running hello v0.2.1 (edition 2026)"), "{err}");
+    assert!(err.contains("Compiling hello v0.2.1 ("), "{err}");
+    assert!(
+        err.contains("Finished `dev` profile [unoptimized + debuginfo] target(s) in "),
+        "{err}"
+    );
+    assert!(err.contains("Running `src/main.mls`"), "{err}");
 
     let (out, err) = success(&milsi(&project_dir, &["run", "-q"]));
     assert_eq!(out, "Hello, Milsi!\n");
@@ -70,19 +75,19 @@ fn new_run_check_and_build_starter_project() {
 
     let (out, err) = success(&milsi(&project_dir, &["check"]));
     assert_eq!(out, "");
+    assert!(err.contains("Checking hello v0.2.1 ("), "{err}");
     assert!(
-        err.contains("Checking hello v0.2.1 (edition 2026)"),
+        err.contains("Finished `dev` profile [unoptimized + debuginfo] target(s) in "),
         "{err}"
     );
-    assert!(err.contains("Checked hello: no errors found"), "{err}");
 
     let (out, err) = success(&milsi(&project_dir, &["build"]));
     assert_eq!(out, "");
+    assert!(err.contains("Compiling hello v0.2.1 ("), "{err}");
     assert!(
-        err.contains("Building hello v0.2.1 (edition 2026)"),
+        err.contains("artifact target/milsi/hello-0.2.1.mls"),
         "{err}"
     );
-    assert!(err.contains("Built target/milsi/hello-0.2.1.mls"), "{err}");
     let artifact = project_dir
         .join("target")
         .join("milsi")
@@ -207,10 +212,7 @@ fn run_reports_runtime_errors_and_quiet_mode_hides_status() {
     assert_eq!(normal.status.code(), Some(1));
     assert_eq!(stdout(&normal), "before\n");
     let err = stderr(&normal);
-    assert!(
-        err.contains("Running runtime v0.2.1 (edition 2026)"),
-        "{err}"
-    );
+    assert!(err.contains("Running `src/main.mls`"), "{err}");
     assert!(err.contains("error: division by zero"), "{err}");
 
     let check = milsi(&project, &["check"]);
@@ -367,13 +369,13 @@ fn runs_and_checks_a_standalone_source_file() {
 
     let (out, err) = success(&milsi(temp.path(), &["run", "script.mls"]));
     assert_eq!(out, "from file\n");
-    assert!(err.contains("Running script.mls"), "{err}");
+    assert!(err.contains("Running `script.mls`"), "{err}");
 
     let (out, _) = success(&milsi(temp.path(), &["run", "-q", "script.mls"]));
     assert_eq!(out, "from file\n");
 
     let (_, err) = success(&milsi(temp.path(), &["check", "script.mls"]));
-    assert!(err.contains("Checked"), "{err}");
+    assert!(err.contains("Checking script.mls ("), "{err}");
 
     let missing = milsi(temp.path(), &["run", "missing.mls"]);
     assert!(!missing.status.success());

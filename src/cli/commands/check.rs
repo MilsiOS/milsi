@@ -12,17 +12,10 @@ pub fn execute(arguments: CheckArgs) -> ExitCode {
         Err(code) => return code,
     };
     let started = status::start();
-    status::status("Checking", &target.label);
+    status::checking(&target.package);
     match compile(&target.source) {
         Ok(_) => {
-            status::status(
-                "Checked",
-                &format!(
-                    "{}: no errors found {}",
-                    target.name,
-                    status::elapsed(started)
-                ),
-            );
+            status::finished(started);
             ExitCode::SUCCESS
         }
         Err(diagnostics) => {

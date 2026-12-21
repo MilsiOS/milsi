@@ -3,7 +3,9 @@ use std::process::ExitCode;
 use crate::cli::status;
 use crate::project::build_project;
 
-use super::common::{compile_or_report, failure, load_project, load_source, report_project_error};
+use super::common::{
+    compile_or_report, failure, load_project, load_source, package_label, report_project_error,
+};
 
 pub fn execute() -> ExitCode {
     let project = match load_project() {
@@ -15,29 +17,17 @@ pub fn execute() -> ExitCode {
         Err(code) => return code,
     };
     let started = status::start();
-    status::status(
-        "Building",
-        &format!(
-            "{} v{} (edition {})",
-            project.name(),
-            project.version(),
-            project.edition()
-        ),
-    );
+    status::compiling(&package_label(&project));
     if let Err(code) = compile_or_report(&source) {
         return code;
     }
     match build_project(&project, &source) {
         Ok(artifact) => {
-            status::status(
-                "Built",
-                &format!(
-                    "{} {}",
-                    artifact.relative_artifact,
-                    status::elapsed(started)
-                ),
-            );
-            status::note("manifest target/milsi/manifest.yaml");
+            status::finished(started);
+            status::note(&format!(
+                "artifact {} and manifest target/milsi/manifest.yaml",
+                artifact.relative_artifact
+            ));
             ExitCode::SUCCESS
         }
         Err(error) => {
