@@ -8,5 +8,5 @@ repository = "https://github.com/MilsiOS/milsi"
 
 [grammars.milsi]
 repository = "https://github.com/MilsiOS/milsi"
-rev = "f574a8337769a7a4f9e837d1b827e6fcb71c8a14"
+rev = "fb9f0d30a3f584281e7a2ea4a05ebbc6ac6a5ff5"
 path = "editors/zed/grammars/milsi/tree-sitter-milsi"
