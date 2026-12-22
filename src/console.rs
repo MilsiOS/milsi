@@ -1,3 +1,5 @@
+use crate::style;
+
 pub fn init() {
     #[cfg(target_os = "windows")]
     {
@@ -9,4 +11,5 @@ pub fn init() {
             SetConsoleOutputCP(CP_UTF8);
         }
     }
+    style::init();
 }

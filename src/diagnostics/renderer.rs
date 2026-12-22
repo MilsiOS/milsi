@@ -1,10 +1,13 @@
+use crate::style::{self, DIM, GRAY, ORANGE, RED};
+
 use super::diagnostic::Diagnostic;
 use super::source::SourceFile;
 
 pub fn render_diagnostic(diagnostic: &Diagnostic, source: Option<&SourceFile>) -> String {
     let mut output = String::new();
-    output.push_str("error: ");
-    output.push_str(&diagnostic.message);
+    output.push_str(&style::paint("error:", RED));
+    output.push(' ');
+    output.push_str(&style::paint(&diagnostic.message, GRAY));
 
     let Some(source) = source else {
         append_help(&mut output, diagnostic, "   ");
@@ -26,15 +29,25 @@ pub fn render_diagnostic(diagnostic: &Diagnostic, source: Option<&SourceFile>) -
     let gutter_width = line_number.len();
     let gutter_padding = " ".repeat(gutter_width);
 
-    output.push('\n');
-    output.push_str(&format!(
-        "{gutter_padding}--> {}:{}:{}\n",
+    let location = format!(
+        "{}:{}:{}",
         source.path().display(),
         start.line,
         start.column
+    );
+    output.push('\n');
+    output.push_str(&format!(
+        "{gutter_padding}{} {}\n",
+        style::paint("-->", DIM),
+        style::paint(&location, GRAY)
     ));
-    output.push_str(&format!("{gutter_padding} |\n"));
-    output.push_str(&format!("{line_number} | {line_text}\n"));
+    output.push_str(&format!("{gutter_padding} {}\n", style::paint("|", DIM)));
+    output.push_str(&format!(
+        "{} {} {}\n",
+        style::paint(&line_number, DIM),
+        style::paint("|", DIM),
+        style::paint(line_text, GRAY)
+    ));
 
     let underline_offset = underline_prefix(line_text, start.column.saturating_sub(1));
     let underline_width = if end.line == start.line {
@@ -47,18 +60,19 @@ pub fn render_diagnostic(diagnostic: &Diagnostic, source: Option<&SourceFile>) -
             .max(1)
     };
     let mut underline = format!(
-        "{gutter_padding} | {underline_offset}{}",
-        "^".repeat(underline_width)
+        "{gutter_padding} {} {underline_offset}{}",
+        style::paint("|", DIM),
+        style::paint(&"^".repeat(underline_width), RED)
     );
     if let Some(label) = &diagnostic.label {
         underline.push(' ');
-        underline.push_str(label);
+        underline.push_str(&style::paint(label, DIM));
     }
     output.push_str(&underline);
 
     if diagnostic.help.is_some() {
         output.push('\n');
-        output.push_str(&format!("{gutter_padding} |"));
+        output.push_str(&format!("{gutter_padding} {}", style::paint("|", DIM)));
         append_help(&mut output, diagnostic, &gutter_padding);
     }
     output
@@ -68,8 +82,9 @@ fn append_help(output: &mut String, diagnostic: &Diagnostic, gutter_padding: &st
     if let Some(help) = &diagnostic.help {
         output.push('\n');
         output.push_str(gutter_padding);
-        output.push_str("= help: ");
-        output.push_str(help);
+        output.push_str(&style::paint("= help:", ORANGE));
+        output.push(' ');
+        output.push_str(&style::paint(help, GRAY));
     }
 }
 

@@ -1,12 +1,8 @@
 use std::io::{self, Write};
 
-use super::Plan;
+use crate::style::{self, GRAY, ORANGE, RED};
 
-const RESET: &str = "\x1b[0m";
-const GREEN: &str = "\x1b[1;32m";
-const CYAN: &str = "\x1b[1;36m";
-const YELLOW: &str = "\x1b[1;33m";
-const RED: &str = "\x1b[1;31m";
+use super::Plan;
 
 const LOGO: &str = r"
   __  __ ___ _     ____ ___
@@ -22,38 +18,42 @@ pub enum Choice {
     Cancel,
 }
 
-fn paint(text: &str, color: &str) -> String {
-    if std::env::var_os("NO_COLOR").is_some() {
-        text.to_string()
-    } else {
-        format!("{color}{text}{RESET}")
-    }
-}
-
 pub fn blank() {
     println!();
 }
 
 pub fn info(message: &str) {
-    println!("info: {message}");
+    println!(
+        "{} {}",
+        style::paint("info:", ORANGE),
+        style::paint(message, GRAY)
+    );
 }
 
 pub fn warn(message: &str) {
-    println!("{}", paint(&format!("warn: {message}"), YELLOW));
+    println!(
+        "{} {}",
+        style::paint("warn:", ORANGE),
+        style::paint(message, GRAY)
+    );
 }
 
 pub fn error(message: &str) {
-    eprintln!("{}", paint(&format!("error: {message}"), RED));
+    eprintln!(
+        "{} {}",
+        style::paint("error:", RED),
+        style::paint(message, GRAY)
+    );
 }
 
 pub fn success(message: &str) {
-    println!("{}", paint(&format!("  {message}"), GREEN));
+    println!("{}", style::paint(&format!("  {message}"), ORANGE));
 }
 
 pub fn banner() {
-    println!("{}", paint(LOGO.trim_end(), CYAN));
+    println!("{}", style::paint(LOGO.trim_end(), ORANGE));
     println!();
-    println!("{}", paint("Welcome to Milsi!", GREEN));
+    println!("{}", style::paint("Welcome to Milsi!", ORANGE));
     println!();
     println!("This will download and install the Milsi programming language");
     println!("and its command-line tool.");

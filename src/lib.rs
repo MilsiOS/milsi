@@ -7,3 +7,4 @@ pub mod project;
 pub mod runtime;
 pub mod setup;
 pub mod standard;
+pub mod style;

@@ -1,9 +1,6 @@
-use std::env;
 use std::time::Instant;
 
-const GREEN: &str = "\x1b[1;32m";
-const CYAN: &str = "\x1b[1;36m";
-const RESET: &str = "\x1b[0m";
+use crate::style::{self, DIM, GRAY, ORANGE};
 
 pub fn start() -> Instant {
     Instant::now()
@@ -14,7 +11,8 @@ pub fn elapsed(started: Instant) -> String {
 }
 
 pub fn status(label: &str, message: &str) {
-    eprintln!("{}", paint(&format!("{label:>12} {message}"), GREEN));
+    let label = style::paint(&format!("{label:>12}"), ORANGE);
+    eprintln!("{label} {}", style::paint(message, GRAY));
 }
 
 pub fn compiling(message: &str) {
@@ -40,17 +38,9 @@ pub fn running(target: &str) {
 }
 
 pub fn note(message: &str) {
-    eprintln!("{}", paint(&format!("note: {message}"), CYAN));
+    eprintln!("{}", style::paint(&format!("note: {message}"), DIM));
 }
 
 pub fn generated(path: &str) {
-    eprintln!("{}", paint(&format!("{:>12} {path}", "Generated"), CYAN));
-}
-
-fn paint(text: &str, color: &str) -> String {
-    if env::var_os("NO_COLOR").is_some() {
-        text.to_string()
-    } else {
-        format!("{color}{text}{RESET}")
-    }
+    status("Generated", path);
 }
