@@ -1,0 +1,70 @@
+:root {
+  --ground: oklch(0 0 0);
+  --panel: oklch(0.175 0.013 265);
+  --line: oklch(0.29 0.017 265);
+  --line-strong: oklch(0.44 0.02 265);
+  --selected: oklch(0.275 0.02 265);
+  --chip: oklch(0.27 0.018 265);
+  --ink: oklch(0.985 0.003 265);
+  --ink-soft: oklch(0.86 0.012 265);
+  --ink-faint: oklch(0.73 0.017 265);
+  --accent: oklch(0.79 0.165 52);
+  --accent-strong: oklch(0.86 0.12 57);
+  --accent-wash: oklch(0.79 0.165 52 / 0.13);
+
+  --panel-radius: 18px;
+  --card-radius: 12px;
+  --control-radius: 10px;
+  --gap: 8px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --vp-font-family-base: 'Onest Variable', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
+    'Segoe UI Emoji', 'Noto Color Emoji';
+  --vp-font-family-mono: 'Martian Mono Variable', ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace,
+    'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji';
+
+  --vp-nav-height: 72px;
+  --vp-sidebar-width: 280px;
+  --vp-code-line-height: 1.75;
+  --vp-code-font-size: 0.8125rem;
+}
+
+:root,
+.dark {
+  --vp-c-bg: var(--panel);
+  --vp-c-bg-alt: var(--ground);
+  --vp-c-bg-elv: var(--panel);
+  --vp-c-bg-soft: var(--ground);
+  --vp-c-border: var(--line-strong);
+  --vp-c-divider: var(--line);
+  --vp-c-gutter: var(--line);
+  --vp-c-text-1: var(--ink);
+  --vp-c-text-2: var(--ink-soft);
+  --vp-c-text-3: var(--ink-faint);
+  --vp-c-brand-1: var(--accent);
+  --vp-c-brand-2: var(--accent-strong);
+  --vp-c-brand-3: var(--accent);
+  --vp-c-brand-soft: var(--accent-wash);
+
+  --vp-nav-bg-color: var(--ground);
+  --vp-nav-screen-bg-color: var(--ground);
+  --vp-local-nav-bg-color: var(--ground);
+  --vp-sidebar-bg-color: var(--panel);
+
+  --vp-code-block-bg: var(--ground);
+  --vp-code-block-color: var(--ink);
+  --vp-code-color: var(--ink);
+  --vp-code-bg: var(--chip);
+  --vp-code-tab-divider: var(--line);
+  --vp-code-copy-code-bg: var(--panel);
+  --vp-code-copy-code-border-color: var(--line);
+  --vp-code-copy-code-hover-bg: var(--selected);
+  --vp-code-copy-code-hover-border-color: var(--line-strong);
+}
+
+@media (min-width: 960px) {
+  :root {
+    --gap: 12px;
+    --vp-nav-height: 80px;
+  }
+}

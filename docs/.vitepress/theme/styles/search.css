@@ -1,0 +1,39 @@
+.Layout .DocSearch-Button.DocSearch-Button {
+  border: 1px solid var(--line);
+  border-radius: var(--control-radius);
+  height: 38px;
+  background-color: transparent;
+  transition: border-color 160ms var(--ease-out);
+}
+
+.Layout .DocSearch-Button.DocSearch-Button:hover {
+  border-color: var(--line-strong);
+}
+
+@media (min-width: 768px) {
+  .Layout .DocSearch-Button.DocSearch-Button {
+    justify-content: space-between;
+    width: 160px;
+    background-color: var(--ground);
+  }
+}
+
+@media (min-width: 1024px) {
+  .Layout .DocSearch-Button.DocSearch-Button {
+    width: 232px;
+  }
+}
+
+.VPLocalSearchBox .shell.shell {
+  border: 1px solid var(--line-strong);
+  border-radius: var(--panel-radius);
+  background-color: var(--panel);
+}
+
+.VPLocalSearchBox .search-bar.search-bar {
+  border-radius: var(--card-radius);
+}
+
+.VPLocalSearchBox .result.result {
+  border-radius: var(--control-radius);
+}

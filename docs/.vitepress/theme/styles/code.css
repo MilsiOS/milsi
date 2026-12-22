@@ -1,0 +1,120 @@
+.vp-doc :not(pre) > code,
+.vp-doc [class*='language-'] code,
+.vp-code-group .tabs label {
+  font-stretch: 81%;
+}
+
+.vp-doc :not(pre) > code {
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 0.8125em;
+  font-weight: 400;
+  color: var(--ink);
+}
+
+.vp-doc a > code {
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0;
+  color: inherit;
+}
+
+@media (min-width: 640px) {
+  .vp-doc :not(pre) > code {
+    white-space: nowrap;
+  }
+}
+
+.vp-doc :is(h1, h2, h3) > code {
+  background-color: transparent;
+  padding: 0;
+  font-size: 0.875em;
+  font-weight: inherit;
+}
+
+.vp-doc div[class*='language-'] {
+  margin: 20px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+}
+
+.vp-doc div[class*='language-'] pre {
+  padding: 18px 0;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.vp-doc div[class*='language-'] code {
+  padding: 0 20px;
+}
+
+.vp-doc div[class*='language-'] > span.lang {
+  display: none;
+}
+
+.vp-doc div[class*='language-'] > button.copy {
+  top: 8px;
+  right: 8px;
+  border-radius: var(--control-radius);
+  width: 34px;
+  height: 34px;
+}
+
+.vp-doc div.language-mls:has(+ div.language-output) {
+  margin-bottom: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.vp-doc div.language-mls + div.language-output {
+  margin-top: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+  background-color: transparent;
+}
+
+.vp-doc div.language-output.language-output > button.copy + span.lang {
+  position: static;
+  display: block;
+  padding: 12px 20px 0;
+  font-size: 0.8125rem;
+  font-weight: 450;
+  color: var(--ink-faint);
+  opacity: 1;
+}
+
+.vp-doc div.language-output pre {
+  padding-top: 6px;
+}
+
+.vp-code-group {
+  margin: 20px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+}
+
+.vp-code-group .tabs {
+  margin: 0;
+  border-radius: 0;
+  padding: 0 8px;
+}
+
+.vp-code-group .tabs label {
+  padding: 0 12px;
+  font-family: var(--vp-font-family-base);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.vp-code-group .tabs label::after {
+  right: 12px;
+  left: 12px;
+}
+
+.vp-doc .vp-code-group div[class*='language-'] {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
