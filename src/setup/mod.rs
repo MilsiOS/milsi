@@ -194,7 +194,20 @@ fn report(plan: &Plan, version: &str) {
     ui::success(&format!("version: {version}"));
     ui::success(&format!("location: {}", plan.install_dir.display()));
     ui::blank();
-    println!("To get started, close every open terminal and open a new one, then run:");
+    println!(
+        "A terminal that is already open keeps the old PATH. Add the folder for this session:"
+    );
+    ui::blank();
+    println!(
+        "  PowerShell: $env:Path = \"$env:Path;{}\"",
+        plan.install_dir.display()
+    );
+    println!(
+        "  cmd:        set PATH=%PATH%;{}",
+        plan.install_dir.display()
+    );
+    ui::blank();
+    println!("Or close every terminal and open a new one, then run:");
     ui::blank();
     println!("  milsi --version");
     println!("  milsi new hello");

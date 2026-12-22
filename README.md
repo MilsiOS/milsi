@@ -122,7 +122,7 @@ The installer also reads these environment variables:
 | Variable | Meaning |
 |----------|---------|
 | `MILSI_HOME` | Milsi home folder (default: `~/.milsi`) |
-| `MILSI_VERSION` | `latest` or an exact version such as `0.2.2` |
+| `MILSI_VERSION` | `latest` or an exact version such as `0.2.3` |
 | `MILSI_NO_MODIFY_PATH` | Set to `1` to skip the `PATH` change |
 | `MILSI_YES` | Set to `1` to accept all defaults without a menu |
 | `MILSI_BASE_URL` | Download source (default: `https://github.com/MilsiOS/milsi/releases`) |
@@ -138,10 +138,22 @@ milsi --version
 The output looks like this:
 
 ```
-milsi 0.2.2
+milsi 0.2.3
 ```
 
-If the command is not found, open a new terminal so the `PATH` change takes effect.
+If the command is not found, the terminal is older than the `PATH` change. Close it and open a new one. To keep a terminal that is already open, add the folder to `PATH` for this session only.
+
+PowerShell:
+
+```powershell
+$env:Path = "$env:Path;$env:USERPROFILE\.milsi\bin"
+```
+
+cmd:
+
+```
+set PATH=%PATH%;%USERPROFILE%\.milsi\bin
+```
 
 ### Uninstall
 

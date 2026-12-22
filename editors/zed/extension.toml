@@ -1,6 +1,6 @@
 id = "milsi"
 name = "Milsi"
-version = "0.2.2"
+version = "0.2.3"
 schema_version = 1
 authors = ["Milsi contributors"]
 description = "Syntax highlighting for the Milsi programming language"

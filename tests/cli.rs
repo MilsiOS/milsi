@@ -50,13 +50,13 @@ fn new_run_check_and_build_starter_project() {
     assert!(project_dir.join("src").join("main.mls").is_file());
     let manifest = fs::read_to_string(project_dir.join("milsi.yaml")).unwrap();
     assert!(manifest.contains("name: \"hello\""), "{manifest}");
-    assert!(manifest.contains("version: \"0.2.2\""), "{manifest}");
+    assert!(manifest.contains("version: \"0.2.3\""), "{manifest}");
     assert!(manifest.contains("edition: \"2026\""), "{manifest}");
     assert!(manifest.contains("dependencies: {}"), "{manifest}");
 
     let (out, err) = success(&milsi(&project_dir, &["run"]));
     assert_eq!(out, "Hello, Milsi!\n");
-    assert!(err.contains("Compiling hello v0.2.2 ("), "{err}");
+    assert!(err.contains("Compiling hello v0.2.3 ("), "{err}");
     assert!(
         err.contains("Finished `dev` profile [unoptimized + debuginfo] target(s) in "),
         "{err}"
@@ -75,7 +75,7 @@ fn new_run_check_and_build_starter_project() {
 
     let (out, err) = success(&milsi(&project_dir, &["check"]));
     assert_eq!(out, "");
-    assert!(err.contains("Checking hello v0.2.2 ("), "{err}");
+    assert!(err.contains("Checking hello v0.2.3 ("), "{err}");
     assert!(
         err.contains("Finished `dev` profile [unoptimized + debuginfo] target(s) in "),
         "{err}"
@@ -83,15 +83,15 @@ fn new_run_check_and_build_starter_project() {
 
     let (out, err) = success(&milsi(&project_dir, &["build"]));
     assert_eq!(out, "");
-    assert!(err.contains("Compiling hello v0.2.2 ("), "{err}");
+    assert!(err.contains("Compiling hello v0.2.3 ("), "{err}");
     assert!(
-        err.contains("artifact target/milsi/hello-0.2.2.mls"),
+        err.contains("artifact target/milsi/hello-0.2.3.mls"),
         "{err}"
     );
     let artifact = project_dir
         .join("target")
         .join("milsi")
-        .join("hello-0.2.2.mls");
+        .join("hello-0.2.3.mls");
     let artifact_manifest = project_dir
         .join("target")
         .join("milsi")
@@ -181,7 +181,7 @@ fn check_rejects_errors_without_executing_program() {
         !project
             .join("target")
             .join("milsi")
-            .join("broken-0.2.2.mls")
+            .join("broken-0.2.3.mls")
             .exists()
     );
 }
@@ -257,7 +257,7 @@ fn reports_missing_and_invalid_project_configuration() {
     fs::create_dir_all(project.join("src")).unwrap();
     fs::write(
         project.join("milsi.yaml"),
-        "project:\n  version: \"0.2.2\"\n  edition: \"2026\"\n\ndependencies: {}\n",
+        "project:\n  version: \"0.2.3\"\n  edition: \"2026\"\n\ndependencies: {}\n",
     )
     .unwrap();
     fs::write(project.join("src").join("main.mls"), "print(\"never\")\n").unwrap();
@@ -327,7 +327,7 @@ fn reports_missing_entry_file_and_uses_clear_usage_exit_codes() {
 
     let version = milsi(temp.path(), &["--version"]);
     let (out, _) = success(&version);
-    assert!(out.contains("milsi 0.2.2"), "{out}");
+    assert!(out.contains("milsi 0.2.3"), "{out}");
 }
 
 #[test]
