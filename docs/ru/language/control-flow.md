@@ -14,16 +14,16 @@ description: Как выбирать с помощью if и else и повто�
 let temperature = 12
 
 if temperature > 25 {
-    print("Hot")
+    print("Жарко")
 } else if temperature > 10 {
-    print("Warm")
+    print("Тепло")
 } else {
-    print("Cold")
+    print("Холодно")
 }
 ```
 
 ```output
-Warm
+Тепло
 ```
 
 Условие должно быть логическим. Milsi не превращает число или строку в `true`:
@@ -31,7 +31,7 @@ Warm
 ```mls
 let count = 3
 if count {
-    print("Not empty")
+    print("Не пусто")
 }
 ```
 
@@ -81,14 +81,14 @@ i
 
 ```mls
 for step in range(0, 5, 2) {
-    print("Step {}", step)
+    print("Шаг {}", step)
 }
 ```
 
 ```output
-Step 0
-Step 2
-Step 4
+Шаг 0
+Шаг 2
+Шаг 4
 ```
 
 Переменная цикла на каждом круге новая, и менять её нельзя. Чтобы сохранить результат, пишите его в переменную с `mut`:
@@ -113,16 +113,16 @@ print(total)
 let mut counter = 0
 while counter < 5 {
     counter += 1
-    print("Step {}", counter)
+    print("Шаг {}", counter)
 }
 ```
 
 ```output
-Step 1
-Step 2
-Step 3
-Step 4
-Step 5
+Шаг 1
+Шаг 2
+Шаг 3
+Шаг 4
+Шаг 5
 ```
 
 `while` нужен, когда число повторов заранее неизвестно, например при чтении строк ввода до пустой строки.
@@ -131,14 +131,31 @@ Step 5
 
 `break` выходит из цикла. `continue` пропускает остаток блока и начинает новый круг:
 
-<<< ../../../examples/control_flow.mls
+```mls
+let mut number = 0
+
+while number < 8 {
+    number += 1
+    if number == 3 {
+        continue
+    }
+    if number > 6 {
+        break
+    }
+    if number % 2 == 0 {
+        print("{} — чётное", number)
+    } else {
+        print("{} — нечётное", number)
+    }
+}
+```
 
 ```output
-1 is odd
-2 is even
-4 is even
-5 is odd
-6 is even
+1 — нечётное
+2 — чётное
+4 — чётное
+5 — нечётное
+6 — чётное
 ```
 
 Обе инструкции работают и в `for`, и в `while`, и действуют на ближайший цикл.

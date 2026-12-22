@@ -4,29 +4,41 @@ description: Как писать текст, выводить значения �
 
 # Строки и вывод
 
-Строка — это текст в двойных кавычках. `print` показывает её на экране.
+Строка — это текст в двойных кавычках. Функция `print` показывает её на экране.
 
 ```mls
-print("Hello")
+print("Привет")
 ```
 
 ```output
-Hello
+Привет
 ```
 
 ## Подстановка значений {#placeholders}
 
 `print` заменяет каждые `{}` следующим аргументом:
 
-<<< ../../../examples/formatting.mls
+```mls
+let language = "Milsi"
+let year = 2026
+let pi = 3.14159
+let stable = true
+
+print("Язык: {}", language)
+print("Год: {}", year)
+print("Число пи: {}", pi)
+print("Стабильно: {}", stable)
+print("Удалённые скобки: {{}} вокруг {}", language)
+print("Соединение: " + language + " " + year)
+```
 
 ```output
-Language: Milsi
-Year: 2026
-Pi: 3.14159
-Stable: true
-Escaped braces: {} around Milsi
-Concatenation: Milsi 2026
+Язык: Milsi
+Год: 2026
+Число пи: 3.14159
+Стабильно: true
+Удалённые скобки: {} вокруг Milsi
+Соединение: Milsi 2026
 ```
 
 Число `{}` и число аргументов должны совпадать. Чтобы напечатать саму скобку, напишите её дважды: <code v-pre>"{{}}"</code>.
@@ -60,13 +72,13 @@ let price = 100
 let discount = 10
 let total = price - discount
 
-print("Price: {} {}", total, "USD")
-print("Total: " + total)
+print("Цена: {} {}", total, "USD")
+print("Итого: " + total)
 ```
 
 ```output
-Price: 90 USD
-Total: 90
+Цена: 90 USD
+Итого: 90
 ```
 
 ## Специальные символы {#special-characters}
@@ -81,17 +93,17 @@ Total: 90
 | `\\` | Обратная косая черта |
 | `\0` | Нулевой символ |
 | `\{`, `\}` | Фигурная скобка. В `print` её всё равно нужно удвоить |
-| `\u{1F680}` | Символ с этим номером в Unicode |
+| `\u{00A9}` | Символ с этим номером в Unicode |
 
 ```mls
-print("Name:\tAnna\nSays:\t\"Hi\"")
-print("\u{1F680}")
+print("Имя:\tАнна\nГоворит:\t\"Привет\"")
+print("\u{00A9}")
 ```
 
 ```output
-Name:	Anna
-Says:	"Hi"
-🚀
+Имя:	Анна
+Говорит:	"Привет"
+©
 ```
 
 Строка должна закончиться там же, где началась, то есть без переноса. Если нужен текст в несколько строк, используйте `\n`.
@@ -110,7 +122,7 @@ print(contains("keyboard", "board"))
 true
 ```
 
-Некоторые эмодзи состоят из нескольких символов, поэтому для одной картинки `len` может вернуть больше 1.
+Некоторые символы состоят из нескольких частей, поэтому для одного символа `len` может вернуть больше 1.
 
 ## Один символ {#one-character}
 
@@ -165,4 +177,3 @@ error: index 5 is out of bounds for a string of length 5
   |
  = help: valid indexes are 0 to 4
 ```
-

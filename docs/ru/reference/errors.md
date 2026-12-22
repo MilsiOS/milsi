@@ -34,13 +34,13 @@ Milsi находит ошибки в два момента:
 - **Во время работы:** неподходящие типы, деление на ноль, индекс за границами массива. Всё, что было до ошибки, уже выполнено.
 
 ```mls
-print("Before")
+print("До")
 print(10 / 0)
-print("After")
+print("После")
 ```
 
 ```output
-Before
+До
 error: division by zero
  --> main.mls:2:7
   |
@@ -58,14 +58,14 @@ error: division by zero
 try {
     print(10 / 0)
 } catch problem {
-    print("We got an error: {}", problem)
+    print("Ошибка: {}", problem)
 }
-print("The program goes on")
+print("Программа продолжается")
 ```
 
 ```output
-We got an error: division by zero (check the divisor before dividing)
-The program goes on
+Ошибка: division by zero (check the divisor before dividing)
+Программа продолжается
 ```
 
 Перехватить можно только ошибки, которые появляются во время работы. Опечатка в имени или неверное число аргументов останавливают программу до запуска. Подробнее — на странице [Программы](../language/programs#checks-before-the-start).
@@ -77,20 +77,20 @@ The program goes on
 Число фигурных скобок и аргументов `print` не совпадает:
 
 ```mls
-print("Total:", 5)
+print("Итого:", 5)
 ```
 
 ```output
 error: invalid format string: format string uses 0 placeholders, but 1 argument was provided
  --> main.mls:1:1
   |
-1 | print("Total:", 5)
+1 | print("Итого:", 5)
   | ^^^^^^^^^^^^^^^^^^ cannot format printed text
   |
  = help: match every `{}` placeholder with exactly one argument
 ```
 
-Напишите `print("Total: {}", 5)`.
+Напишите `print("Итого: {}", 5)`.
 
 ### Оператор не подходит к типам {#cannot-apply-an-operator}
 
@@ -158,15 +158,15 @@ error: maximum call depth of 64 exceeded
 Нет закрывающей кавычки. Она должна стоять в той же строке кода:
 
 ```mls
-print("Hello)
+print("Привет)
 ```
 
 ```output
 error: unterminated string literal
  --> main.mls:1:7
   |
-1 | print("Hello)
-  |       ^^^^^^^ string starts here
+1 | print("Привет)
+  |       ^^^^^^^^ string starts here
   |
  = help: add a closing `"` before the end of the line
 ```

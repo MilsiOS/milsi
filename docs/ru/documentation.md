@@ -23,12 +23,12 @@ milsi run
 ## Ваша первая программа
 
 ```mls
-let name = "World"
-print("Hello, {}!", name)
+let name = "Мир"
+print("Привет, {}!", name)
 ```
 
 ```output
-Hello, World!
+Привет, Мир!
 ```
 
 Код на верхнем уровне выполняется сверху вниз. Если в файле есть функция `main`, Milsi вызывает её после кода верхнего уровня.
@@ -38,14 +38,14 @@ Hello, World!
 `let` создаёт переменную, которая сохраняет своё значение. Добавьте `mut`, чтобы изменять её позже:
 
 ```mls
-let city = "Tomsk"
+let city = "Томск"
 let mut visits = 0
 visits += 1
 print("{}: {}", city, visits)
 ```
 
 ```output
-Tomsk: 1
+Томск: 1
 ```
 
 Второй `let` с тем же именем создаёт новую переменную. У каждой переменной должно быть значение при объявлении.
@@ -57,7 +57,7 @@ Tomsk: 1
 | `integer` | `7`, `-120` |
 | `float` | `3.14`, `2.0` |
 | `boolean` | `true`, `false` |
-| `string` | `"text"` |
+| `string` | `"текст"` |
 | `array` | `[1, "two", true]` |
 | `map` | `{"name": "Ada", "age": 36}` |
 | `function` | `double` |
@@ -139,16 +139,16 @@ true
 ```mls
 let temperature = 12
 if temperature > 25 {
-    print("Hot")
+    print("Жарко")
 } else if temperature > 10 {
-    print("Warm")
+    print("Тепло")
 } else {
-    print("Cold")
+    print("Холодно")
 }
 ```
 
 ```output
-Warm
+Тепло
 ```
 
 ## Циклы
@@ -198,7 +198,7 @@ fn area(width, height) {
 }
 
 fn greet(name) {
-    print("Hello, {}!", name)
+    print("Привет, {}!", name)
 }
 
 print(area(4, 5))
@@ -207,7 +207,7 @@ greet("Milsi")
 
 ```output
 20
-Hello, Milsi!
+Привет, Milsi!
 ```
 
 Функция без `return` возвращает `()`. Вызов должен содержать ровно столько аргументов, сколько параметров у функции. Вызовы могут быть вложены до 64 уровней.
@@ -256,12 +256,12 @@ error: cannot assign to immutable variable `score`
 try {
     print(10 / 0)
 } catch problem {
-    print("Error: {}", problem)
+    print("Ошибка: {}", problem)
 }
 ```
 
 ```output
-Error: division by zero (check the divisor before dividing)
+Ошибка: division by zero (check the divisor before dividing)
 ```
 
 ## Файлы
@@ -269,8 +269,8 @@ Error: division by zero (check the divisor before dividing)
 `read_file`, `write_file`, `append_file` и `exists` работают с текстовыми файлами. Относительный путь считается от папки, где вы запустили `milsi`.
 
 ```text
-write_file("notes.txt", "first line\n")
-append_file("notes.txt", "second line\n")
+write_file("notes.txt", "первая строка\n")
+append_file("notes.txt", "вторая строка\n")
 print(read_file("notes.txt"))
 ```
 

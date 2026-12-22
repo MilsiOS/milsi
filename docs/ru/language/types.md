@@ -11,7 +11,7 @@ description: Виды значений в Milsi и способы преобра
 | `integer` | `7`, `-120` | Целое число, 64 бита |
 | `float` | `3.14`, `2.0` | Дробное число |
 | `boolean` | `true`, `false` | Логическое значение, результат сравнения |
-| `string` | `"text"` | Строка: любой текст в Unicode |
+| `string` | `"текст"` | Строка: любой текст в Unicode |
 | `array` | `[1, "two", true]` | Массив: список любых значений |
 | `map` | `{"name": "Ada", "age": 36}` | Словарь: значения по строковым ключам |
 | `function` | `double` | Имя функции как значение |
@@ -78,12 +78,12 @@ float
 ```mls
 let items = 3
 if items > 0 {
-    print("There is something here")
+    print("Здесь что-то есть")
 }
 ```
 
 ```output
-There is something here
+Здесь что-то есть
 ```
 
 ## Словари {#maps}

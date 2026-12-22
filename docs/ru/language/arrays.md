@@ -6,17 +6,36 @@ description: Как хранить списки значений, читать �
 
 Массив — это список значений в квадратных скобках. Значения могут быть разных типов.
 
-<<< ../../../examples/arrays.mls
+```mls
+let numbers = [3, 8, 1, 6]
+print("Все числа: {}", numbers)
+print("Первый элемент: {}", numbers[0])
+print("Последний элемент: {}", numbers[-1])
+print("Длина: {}", len(numbers))
+
+let mut total = 0
+let mut index = 0
+while index < len(numbers) {
+    total += numbers[index]
+    index += 1
+}
+print("Сумма: {}", total)
+
+let added = push(numbers, 10)
+print("После push: {}", added)
+print("Содержит 8: {}", contains(numbers, 8))
+print("Максимум: {}", max(3, 8))
+```
 
 ```output
-All numbers: [3, 8, 1, 6]
-First element: 3
-Last element: 6
-Length: 4
-Total: 18
-After push: [3, 8, 1, 6, 10]
-Contains 8: true
-Max: 8
+Все числа: [3, 8, 1, 6]
+Первый элемент: 3
+Последний элемент: 6
+Длина: 4
+Сумма: 18
+После push: [3, 8, 1, 6, 10]
+Содержит 8: true
+Максимум: 8
 ```
 
 ## Прочитать элемент {#read-an-element}
@@ -98,15 +117,15 @@ print(numbers)
 ```mls
 let numbers = [3, 8, 1, 6]
 for number in numbers {
-    print("Number: {}", number)
+    print("Число: {}", number)
 }
 ```
 
 ```output
-Number: 3
-Number: 8
-Number: 1
-Number: 6
+Число: 3
+Число: 8
+Число: 1
+Число: 6
 ```
 
 Если нужна и позиция, возьмите [`range`](../reference/built-ins#range):

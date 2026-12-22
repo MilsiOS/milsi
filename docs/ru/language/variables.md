@@ -7,13 +7,13 @@ description: Как объявлять переменные с let и let mut, �
 Переменную объявляют с помощью `let`. Без слова `mut` её значение нельзя изменить.
 
 ```mls
-let city = "Tomsk"
+let city = "Томск"
 let year = 2026
 print("{}, {}", city, year)
 ```
 
 ```output
-Tomsk, 2026
+Томск, 2026
 ```
 
 Переменной сразу нужно значение. Написать `let name` без `=` нельзя.
@@ -50,7 +50,7 @@ error: cannot assign to immutable variable `score`
  = help: declare it with `let mut score = ...` or shadow it with a new `let` binding
 ```
 
-У изменяемой переменной может измениться и тип: `score = "none"` — правильный код.
+У изменяемой переменной может измениться и тип: `score = "нет"` — правильный код.
 
 ## То же имя ещё раз {#use-a-name-again}
 
@@ -96,11 +96,11 @@ fn visit() {
 
 visit()
 visit()
-print("Visits: {}", visits)
+print("Посещений: {}", visits)
 ```
 
 ```output
-Visits: 2
+Посещений: 2
 ```
 
 Функция не видит переменные той функции, которая её вызвала. Передавайте их через [параметры](./functions#parameters).

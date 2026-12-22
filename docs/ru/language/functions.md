@@ -73,13 +73,13 @@ countdown(2)
 ```mls
 fn sign(number) {
     if number < 0 {
-        return "negative"
+        return "отрицательное"
     }
-    return "zero or positive"
+    return "ноль или положительное"
 }
 
 fn hello() {
-    print("Hello")
+    print("Привет")
 }
 
 print(sign(-5))
@@ -87,8 +87,8 @@ print(hello())
 ```
 
 ```output
-negative
-Hello
+отрицательное
+Привет
 ()
 ```
 
@@ -142,11 +142,11 @@ print(apply(twice, 2))
 
 ```mls
 let show = print
-show("Hello")
+show("Привет")
 ```
 
 ```output
-Hello
+Привет
 ```
 
 Функция не запоминает переменные вокруг себя: она работает с теми значениями, которые ей передали.

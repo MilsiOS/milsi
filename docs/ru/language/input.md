@@ -7,15 +7,15 @@ description: Как запросить у пользователя текст и
 `input` читает одну строку с клавиатуры и возвращает её как текст.
 
 ```mls
-let name = input("What is your name? ")
-print("Hello, {}!", name)
+let name = input("Как вас зовут? ")
+print("Привет, {}!", name)
 ```
 
 Вот как выглядит запуск:
 
 ```text
-What is your name? Anna
-Hello, Anna!
+Как вас зовут? Анна
+Привет, Анна!
 ```
 
 Текст в скобках — это подсказка для пользователя. Она необязательна и должна быть строкой.
@@ -24,19 +24,35 @@ Hello, Anna!
 
 `input` всегда возвращает текст. Преобразуйте его с помощью `int` или `float`:
 
-<<< ../../../examples/input.mls
+```mls
+let name = input("Как вас зовут? ")
+print("Привет, {}!", name)
+
+let text = input("Введите число: ")
+let number = int(text)
+print("Удвоенное {} равно {}", number, number * 2)
+
+let mut total = 0
+let mut count = 0
+while count < 3 {
+    let value = int(input("Следующее число: "))
+    total += value
+    count += 1
+}
+print("Сумма: {}", total)
+```
 
 Вот как выглядит запуск:
 
 ```text
-What is your name? Anna
-Hello, Anna!
-Type a number: 21
-Double of 21 is 42
-Next number: 1
-Next number: 2
-Next number: 3
-Sum: 6
+Как вас зовут? Анна
+Привет, Анна!
+Введите число: 21
+Удвоенное 21 равно 42
+Следующее число: 1
+Следующее число: 2
+Следующее число: 3
+Сумма: 6
 ```
 
 Если введено не число, `int` остановит программу с ошибкой. Перехватить ошибку в Milsi пока нельзя.
@@ -47,14 +63,14 @@ Sum: 6
 
 ```mls
 let mut total = 0
-let mut line = input("Number: ")
+let mut line = input("Число: ")
 
 while line != "" {
     total += int(line)
-    line = input("Number: ")
+    line = input("Число: ")
 }
 
-print("Total: {}", total)
+print("Сумма: {}", total)
 ```
 
 ## Ввод из файла {#input-from-a-file}

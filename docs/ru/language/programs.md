@@ -8,44 +8,60 @@ description: Из чего состоит программа на Milsi, что 
 
 ## Код на верхнем уровне {#code-at-the-top-level}
 
-Инструкции вне функций выполняются сверху вниз. Небольшому скрипту больше ничего не нужно:
+Инструкции вне функций выполняются сверху вниз. Небольшой программе больше ничего не нужно:
 
 ```mls
-let name = "World"
-print("Hello, {}!", name)
+let name = "Мир"
+print("Привет, {}!", name)
 
 let version = 2026
 if version > 2025 {
-    print("Modern edition")
+    print("Современная версия")
 } else {
-    print("Old edition")
+    print("Старая версия")
 }
 ```
 
 ```output
-Hello, World!
-Modern edition
+Привет, Мир!
+Современная версия
 ```
 
 ## Функция main {#the-main-function}
 
 Если в файле есть функция `main`, Milsi вызовет её сам:
 
-<<< ../../../examples/main.mls
+```mls
+fn main() {
+    let name = "Milsi"
+    print("Привет " + name)
+}
+```
 
 ```output
-Hello Milsi
+Привет Milsi
 ```
 
 `main` запускается один раз, после всего кода верхнего уровня:
 
-<<< ../../../examples/showcase.mls
+```mls
+fn main() {
+    let language = "Milsi"
+    let numbers = 0
+    print("{} начинает", language)
+    print("Сначала верхний уровень, затем main запускается один раз")
+    print("Счётчик верхнего уровня: {}", numbers)
+}
+
+let numbers = 2026
+print("Переменная верхнего уровня: {}", numbers)
+```
 
 ```output
-Top-level variable: 2026
-Milsi starts
-Top-level runs first, then main runs once
-Top-level counter: 0
+Переменная верхнего уровня: 2026
+Milsi начинает
+Сначала верхний уровень, затем main запускается один раз
+Счётчик верхнего уровня: 0
 ```
 
 Функция `main` необязательна. У неё не может быть параметров, а значение, которое она возвращает, Milsi не использует.
@@ -70,8 +86,8 @@ print(width * height)
 Milsi пропускает всё, что стоит в строке после `//`, и всё, что находится между `/*` и `*/`:
 
 ```mls
-// The price is in cents.
-let price = 1999 /* no discount yet */
+// Цена указана в копейках.
+let price = 1999 /* пока без скидки */
 print(price)
 ```
 
@@ -84,17 +100,17 @@ print(price)
 Фигурные скобки объединяют инструкции. Переменная, объявленная внутри блока, существует только до закрывающей скобки:
 
 ```mls
-let level = "outside"
+let level = "снаружи"
 {
-    let level = "inside"
+    let level = "внутри"
     print(level)
 }
 print(level)
 ```
 
 ```output
-inside
-outside
+внутри
+снаружи
 ```
 
 ## Несколько файлов {#several-files}
@@ -111,7 +127,7 @@ greet("Milsi")
 
 ```text
 fn greet(name) {
-    print("Hello, {}", name)
+    print("Привет, {}", name)
 }
 ```
 
@@ -122,7 +138,7 @@ fn greet(name) {
 Milsi читает весь файл до того, как выполнить первую строку. Он находит неизвестные имена, неверное число аргументов и попытки изменить неизменяемую переменную и показывает все такие ошибки сразу. В этой программе первая строка написана правильно, но и она не выполнится:
 
 ```mls
-print("Start")
+print("Старт")
 print(total)
 print(factorial(5))
 ```

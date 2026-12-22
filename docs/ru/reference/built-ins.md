@@ -59,7 +59,7 @@ print([1, 2])
 Показывает подсказку, читает одну строку и возвращает её без переноса. Когда ввод закончился, возвращает пустую строку. Подробнее — на странице [Чтение ввода](../language/input).
 
 ```mls
-let color = input("Color: ")
+let color = input("Цвет: ")
 ```
 
 ## Значения и типы {#values-and-types}
@@ -353,7 +353,7 @@ false
 Возвращает весь файл одной строкой. Если файла нет, это ошибка.
 
 ```text
-let text = read_file("notes.txt")
+let text = read_file("заметки.txt")
 print(len(text))
 ```
 
@@ -364,7 +364,7 @@ print(len(text))
 Записывает текст в файл. Существующий файл заменяется. Возвращает `()`.
 
 ```text
-write_file("notes.txt", "Hello\n")
+write_file("заметки.txt", "Привет\n")
 ```
 
 ### append_file
@@ -374,7 +374,7 @@ write_file("notes.txt", "Hello\n")
 Добавляет текст в конец файла и создаёт файл, если его не было. Возвращает `()`.
 
 ```text
-append_file("notes.txt", "Second line\n")
+append_file("заметки.txt", "Вторая строка\n")
 ```
 
 ### exists
@@ -384,5 +384,5 @@ append_file("notes.txt", "Second line\n")
 Возвращает `true`, если по этому пути есть файл или папка.
 
 ```text
-print(exists("notes.txt"))
+print(exists("заметки.txt"))
 ```
