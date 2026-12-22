@@ -52,14 +52,6 @@
   display: none;
 }
 
-.vp-doc div[class*='language-'] > button.copy {
-  top: 8px;
-  right: 8px;
-  border-radius: var(--control-radius);
-  width: 34px;
-  height: 34px;
-}
-
 .vp-doc div.language-mls:has(+ div.language-output) {
   margin-bottom: 0;
   border-bottom-right-radius: 0;
@@ -82,6 +74,15 @@
   font-weight: 450;
   color: var(--ink-faint);
   opacity: 1;
+}
+
+.vp-doc:lang(ru) div.language-output.language-output > button.copy + span.lang {
+  font-size: 0;
+}
+
+.vp-doc:lang(ru) div.language-output > span.lang::before {
+  font-size: 0.8125rem;
+  content: 'вывод';
 }
 
 .vp-doc div.language-output pre {

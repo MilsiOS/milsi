@@ -114,6 +114,12 @@
   content: '';
 }
 
+@media (max-width: 359px) {
+  .release {
+    display: none;
+  }
+}
+
 @media (min-width: 960px) {
   .Layout .VPNavBar .container.container > .title.title {
     padding: 0 0 0 calc(var(--gap) + 25px);

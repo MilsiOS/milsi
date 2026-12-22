@@ -1,0 +1,55 @@
+.Layout :is(.VPNavBarTranslations, .VPNavScreenTranslations) {
+  display: none;
+}
+
+.language-switch {
+  display: grid;
+  position: relative;
+  flex-shrink: 0;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  margin-left: 10px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  padding: 3px;
+  width: 84px;
+  height: 38px;
+  background-color: var(--ground);
+  pointer-events: auto;
+  transition: border-color 160ms var(--ease-out);
+}
+
+.language-switch:hover {
+  border-color: var(--line-strong);
+}
+
+.language-switch::before {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: 15px;
+  width: calc(50% - 3px);
+  background-color: var(--accent);
+  transition: transform 240ms var(--ease-out);
+  content: '';
+}
+
+.language-switch.is-russian::before {
+  transform: translateX(100%);
+}
+
+.language-switch .language {
+  position: relative;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  text-align: center;
+  color: var(--ink-faint);
+  transition: color 160ms var(--ease-out);
+}
+
+.language-switch:not(.is-russian) .language:first-child,
+.language-switch.is-russian .language:last-child {
+  color: var(--ground);
+}

@@ -2,7 +2,7 @@
 
 **Milsi** is a small, fast scripting language with a Rust-like syntax. It ships as one standalone binary, so you do not need Rust, Cargo or any dependencies. Download `milsi`, put it on your `PATH`, and start writing `.mls` programs.
 
-Read the documentation at [milsios.github.io/milsi](https://milsios.github.io/milsi/). Its source is in the `docs` folder: run `npm ci` and `npm run dev` there to see your changes.
+Read the documentation at [milsios.github.io/milsi](https://milsios.github.io/milsi/) in English or [in Russian](https://milsios.github.io/milsi/ru/). Its source is in the `docs` folder: run `npm ci` and `npm run dev` there to see your changes.
 
 ## What is Milsi?
 

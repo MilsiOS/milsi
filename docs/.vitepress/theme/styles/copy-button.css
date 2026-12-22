@@ -1,0 +1,36 @@
+:root {
+  --vp-icon-copy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23b4bac8' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' viewBox='0 0 24 24'%3E%3Crect width='13' height='13' x='8.5' y='8.5' rx='2.5'/%3E%3Cpath d='M4.5 15.5a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2'/%3E%3C/svg%3E");
+  --vp-icon-copied: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' stroke='%23ff9b4a' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.25' viewBox='0 0 24 24'%3E%3Cpath d='m4.5 12.5 5 5 10-11'/%3E%3C/svg%3E");
+}
+
+.Layout .vp-doc div[class*='language-'] > button.copy.copy {
+  --vp-code-copy-copied-text-content: none;
+  top: 12px;
+  right: 12px;
+  border: 0;
+  border-radius: var(--control-radius);
+  width: 34px;
+  height: 34px;
+  background-color: var(--ground);
+  background-size: 17px;
+  box-shadow: 12px 0 0 var(--ground);
+  opacity: 1;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.Layout .vp-doc div[class*='language-'] > button.copy.copy:hover {
+  background-color: var(--selected);
+}
+
+.vp-doc div[class*='language-']:not(.language-output) code {
+  padding-right: 56px;
+}
+
+.vp-doc div:is(.language-bash, .language-powershell, .language-bat) code {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.Layout .vp-doc div.language-output > button.copy.copy {
+  display: none;
+}

@@ -1,3 +1,4 @@
+use std::collections::BTreeSet;
 use std::fs;
 use std::io::Cursor;
 use std::path::{Path, PathBuf};
@@ -17,7 +18,7 @@ struct Example {
 fn documentation_examples_print_the_documented_output() {
     let mut checked = 0;
     let mut failures = Vec::new();
-    for page in pages(&Path::new(env!("CARGO_MANIFEST_DIR")).join("docs")) {
+    for page in pages(&docs_directory()) {
         let text = fs::read_to_string(&page).unwrap();
         for example in examples(&text, page.parent().unwrap()) {
             checked += 1;
@@ -29,6 +30,29 @@ fn documentation_examples_print_the_documented_output() {
 
     assert!(checked > 0, "no examples were found in the documentation");
     assert!(failures.is_empty(), "{}", failures.join("\n\n"));
+}
+
+#[test]
+fn every_page_has_a_russian_version() {
+    let docs = docs_directory();
+    let translated = page_names(&docs.join("ru"));
+    let original: BTreeSet<PathBuf> = page_names(&docs)
+        .into_iter()
+        .filter(|page| !page.starts_with("ru"))
+        .collect();
+
+    assert_eq!(original, translated);
+}
+
+fn docs_directory() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("docs")
+}
+
+fn page_names(directory: &Path) -> BTreeSet<PathBuf> {
+    pages(directory)
+        .iter()
+        .map(|page| page.strip_prefix(directory).unwrap().to_path_buf())
+        .collect()
 }
 
 fn pages(directory: &Path) -> Vec<PathBuf> {

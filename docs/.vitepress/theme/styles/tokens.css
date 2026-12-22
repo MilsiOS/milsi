@@ -56,10 +56,6 @@
   --vp-code-color: var(--ink);
   --vp-code-bg: var(--chip);
   --vp-code-tab-divider: var(--line);
-  --vp-code-copy-code-bg: var(--panel);
-  --vp-code-copy-code-border-color: var(--line);
-  --vp-code-copy-code-hover-bg: var(--selected);
-  --vp-code-copy-code-hover-border-color: var(--line-strong);
 }
 
 @media (min-width: 960px) {

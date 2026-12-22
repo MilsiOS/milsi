@@ -5,7 +5,7 @@ const { theme } = useData()
 </script>
 
 <template>
-  <a class="repository-link" :href="theme.repository" target="_blank" rel="noreferrer" aria-label="Milsi on GitHub">
+  <a class="repository-link" :href="theme.repository" target="_blank" rel="noreferrer" :aria-label="theme.repositoryLabel">
     <svg viewBox="0 0 24 24" aria-hidden="true">
       <path
         fill="currentColor"
