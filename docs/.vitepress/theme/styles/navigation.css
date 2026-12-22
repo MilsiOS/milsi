@@ -1,0 +1,121 @@
+.Layout .VPSidebar.VPSidebar {
+  scrollbar-width: none;
+}
+
+.Layout .VPSidebar.VPSidebar::-webkit-scrollbar {
+  display: none;
+}
+
+.Layout .VPSidebar .curtain {
+  display: none;
+}
+
+.Layout .VPSidebar .group {
+  width: auto;
+}
+
+.Layout .VPSidebar .group + .group {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.Layout .VPSidebarItem.level-0 {
+  padding-bottom: 24px;
+}
+
+.Layout .VPSidebarItem.level-0 > .item > .text {
+  padding: 4px 0 6px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.Layout .VPSidebarItem.level-1 .item {
+  margin: 1px -12px;
+  width: auto;
+}
+
+.Layout .VPSidebarItem.level-1 .link {
+  border-radius: var(--control-radius);
+  padding: 1px 12px;
+  transition: background-color 160ms var(--ease-out);
+}
+
+.Layout .VPSidebarItem.level-1 .link .text {
+  font-size: 0.9375rem;
+  font-weight: 450;
+  transition: color 160ms var(--ease-out);
+}
+
+.Layout .VPSidebarItem.level-1.is-link > .item > .link:hover .text,
+.Layout .VPSidebarItem.level-1.is-active > .item > .link > .text {
+  color: var(--ink);
+}
+
+.Layout .VPSidebarItem.level-1.is-active > .item > .link {
+  background-color: var(--selected);
+}
+
+.Layout .VPSidebarItem.level-1.is-active > .item > .link > .text {
+  font-weight: 550;
+}
+
+@media (max-width: 959px) {
+  .Layout .VPSidebar.VPSidebar {
+    top: var(--gap);
+    bottom: var(--gap);
+    left: var(--gap);
+    border: 1px solid var(--line);
+    border-radius: var(--panel-radius);
+    padding: 24px 28px;
+  }
+}
+
+@media (min-width: 960px) {
+  .Layout .VPSidebar.VPSidebar {
+    top: var(--vp-nav-height);
+    bottom: var(--gap);
+    left: var(--gap);
+    border: 1px solid var(--line);
+    border-radius: var(--panel-radius);
+    padding: 20px 24px 0;
+    width: calc(var(--vp-sidebar-width) - 2 * var(--gap));
+  }
+}
+
+.Layout .VPDocAsideOutline .content {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.Layout .VPDocAsideOutline .outline-marker {
+  display: none;
+}
+
+.Layout .VPDocAsideOutline .outline-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.Layout .VPDocAsideOutline .outline-link {
+  position: relative;
+  line-height: 1.45;
+  padding: 5px 0;
+  font-size: 0.875rem;
+  white-space: normal;
+  overflow: visible;
+  color: var(--ink-faint);
+}
+
+.Layout .VPDocAsideOutline .outline-link:hover,
+.Layout .VPDocAsideOutline .outline-link.active {
+  color: var(--ink);
+}
+
+.Layout .VPDocAsideOutline .outline-link.active::before {
+  position: absolute;
+  left: -18px;
+  font-family: var(--vp-font-family-mono);
+  font-weight: 600;
+  color: var(--accent);
+  content: '>' / '';
+}

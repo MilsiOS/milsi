@@ -1,0 +1,24 @@
+{
+  "name": "output",
+  "displayName": "Output",
+  "scopeName": "text.milsi.output",
+  "patterns": [
+    {
+      "match": "^(error:)(.*)$",
+      "captures": {
+        "1": { "name": "invalid.milsi.output" }
+      }
+    },
+    { "name": "markup.quote.location.milsi.output", "match": "^\\s*-->.*$" },
+    {
+      "match": "^(\\s*\\|\\s*)(\\^+)(.*)$",
+      "captures": {
+        "1": { "name": "markup.quote.gutter.milsi.output" },
+        "2": { "name": "markup.underline.caret.milsi.output" },
+        "3": { "name": "markup.underline.label.milsi.output" }
+      }
+    },
+    { "name": "markup.quote.gutter.milsi.output", "match": "^\\s*[0-9]*\\s*\\|" },
+    { "name": "markup.quote.help.milsi.output", "match": "^\\s*= help:" }
+  ]
+}

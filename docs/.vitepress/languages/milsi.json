@@ -1,0 +1,71 @@
+{
+  "name": "mls",
+  "displayName": "Milsi",
+  "scopeName": "source.milsi",
+  "patterns": [
+    { "include": "#comments" },
+    { "include": "#strings" },
+    { "include": "#numbers" },
+    { "include": "#functions" },
+    { "include": "#keywords" },
+    { "include": "#calls" },
+    { "include": "#operators" }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        { "name": "comment.line.double-slash.milsi", "match": "//.*$" },
+        { "name": "comment.block.milsi", "begin": "/\\*", "end": "\\*/" }
+      ]
+    },
+    "strings": {
+      "name": "string.quoted.double.milsi",
+      "begin": "\"",
+      "end": "\"|$",
+      "patterns": [
+        { "name": "constant.character.escape.milsi", "match": "\\\\(u\\{[0-9A-Fa-f]+\\}|[nrt0\\\\\"'{}])" },
+        { "name": "constant.character.escape.milsi", "match": "\\{\\{|\\}\\}" },
+        { "name": "constant.other.placeholder.milsi", "match": "\\{\\}" }
+      ]
+    },
+    "numbers": {
+      "name": "constant.numeric.milsi",
+      "match": "(?<![\\p{L}\\p{N}_])[0-9]+(\\.[0-9]+)?"
+    },
+    "functions": {
+      "match": "(?<![\\p{L}\\p{N}_])(fn)\\s+([\\p{L}_][\\p{L}\\p{N}_]*)",
+      "captures": {
+        "1": { "name": "keyword.other.fn.milsi" },
+        "2": { "name": "entity.name.function.milsi" }
+      }
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "name": "keyword.control.milsi",
+          "match": "(?<![\\p{L}\\p{N}_])(fn|let|mut|if|else|while|return|break|continue)(?![\\p{L}\\p{N}_])"
+        },
+        {
+          "name": "constant.language.boolean.milsi",
+          "match": "(?<![\\p{L}\\p{N}_])(true|false)(?![\\p{L}\\p{N}_])"
+        }
+      ]
+    },
+    "calls": {
+      "patterns": [
+        {
+          "name": "support.function.builtin.milsi",
+          "match": "(?<![\\p{L}\\p{N}_])(print|input|len|type|str|int|float|bool|abs|sqrt|min|max|push|first|last|contains)(?=\\s*\\()"
+        },
+        {
+          "name": "entity.name.function.call.milsi",
+          "match": "(?<![\\p{L}\\p{N}_])[\\p{L}_][\\p{L}\\p{N}_]*(?=\\s*\\()"
+        }
+      ]
+    },
+    "operators": {
+      "name": "keyword.operator.milsi",
+      "match": "[-+*/%=<>!]=?|&&|\\|\\|"
+    }
+  }
+}

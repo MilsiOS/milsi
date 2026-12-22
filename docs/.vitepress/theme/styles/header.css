@@ -1,0 +1,128 @@
+.Layout .VPNavBar.VPNavBar {
+  border-bottom: 0;
+  background-color: var(--ground);
+}
+
+.Layout .VPNavBar::before {
+  position: absolute;
+  inset: var(--gap);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  background-color: var(--panel);
+  content: '';
+}
+
+.Layout .VPNavBar .wrapper.wrapper {
+  position: relative;
+  padding: 0 calc(var(--gap) + 10px) 0 calc(var(--gap) + 16px);
+}
+
+.Layout .VPNavBar .container.container {
+  max-width: none;
+}
+
+.Layout .VPNavBar .divider,
+.Layout .VPNavBar .content-body > .extra {
+  display: none;
+}
+
+.Layout .VPNavBar .container.container > .content.content {
+  position: static;
+  padding-right: 0;
+}
+
+.Layout .VPNavBar .content-body {
+  position: static !important;
+  background-color: transparent !important;
+}
+
+.Layout .VPNavBarTitle .title {
+  align-items: center;
+  gap: 12px;
+  border-bottom: 0;
+}
+
+.Layout .VPNavBarTitle .title > span:not(.release) {
+  position: relative;
+  font-family: var(--vp-font-family-mono);
+  font-size: 1.125rem;
+  font-stretch: 100%;
+  font-weight: 650;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.Layout .VPNavBarTitle .title > span:not(.release)::after {
+  position: absolute;
+  top: 1.12em;
+  left: 0;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  content: '^^^^^' / '';
+}
+
+.release {
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 450;
+  color: var(--ink-faint);
+}
+
+.Layout .VPNavBar .content-body > .search {
+  flex-grow: 0;
+}
+
+.Layout .VPNavBar .content-body > .menu {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.Layout .VPNavBar .content-body > .menu::before {
+  display: none;
+}
+
+.Layout .VPNavBarMenuLink {
+  position: relative;
+  border-radius: var(--control-radius);
+  padding: 0 14px;
+  line-height: 36px;
+  font-size: 0.9375rem;
+  font-weight: 450;
+  color: var(--ink-soft);
+  transition: color 160ms var(--ease-out);
+}
+
+.Layout .VPNavBarMenuLink:hover,
+.Layout .VPNavBarMenuLink.active {
+  color: var(--ink);
+}
+
+.Layout .VPNavBarMenuLink.active {
+  font-weight: 550;
+}
+
+.Layout .VPNavBarMenuLink.active::after {
+  position: absolute;
+  right: 14px;
+  bottom: 2px;
+  left: 14px;
+  height: 2px;
+  border-radius: 2px;
+  background-color: var(--accent);
+  content: '';
+}
+
+@media (max-width: 359px) {
+  .release {
+    display: none;
+  }
+}
+
+@media (min-width: 960px) {
+  .Layout .VPNavBar .container.container > .title.title {
+    padding: 0 0 0 calc(var(--gap) + 25px);
+    width: auto;
+  }
+}
