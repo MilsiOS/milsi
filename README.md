@@ -124,7 +124,7 @@ The installer also reads these environment variables:
 | Variable | Meaning |
 |----------|---------|
 | `MILSI_HOME` | Milsi home folder (default: `~/.milsi`) |
-| `MILSI_VERSION` | `latest` or an exact version such as `0.3.0` |
+| `MILSI_VERSION` | `latest` or an exact version such as `0.4.0` |
 | `MILSI_NO_MODIFY_PATH` | Set to `1` to skip the `PATH` change |
 | `MILSI_YES` | Set to `1` to accept all defaults without a menu |
 | `MILSI_BASE_URL` | Download source (default: `https://github.com/MilsiOS/milsi/releases`) |
@@ -140,7 +140,7 @@ milsi --version
 The output looks like this: `{name} {version} ({commit} {date})`, where the date has the form `dd.mm.yy`:
 
 ```
-milsi 0.3.0 (3acc79c0c 22.12.26)
+milsi 0.4.0 (3acc79c0c 22.12.26)
 ```
 
 If the command is not found, the terminal is older than the `PATH` change. Close it and open a new one. To keep a terminal that is already open, add the folder to `PATH` for this session only.

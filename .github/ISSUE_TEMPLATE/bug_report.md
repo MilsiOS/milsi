@@ -32,7 +32,7 @@ What happens instead. Add the command output, screenshots or the full error text
 ## Environment
 
 - OS: [for example Windows 11, Ubuntu 24.04]
-- Milsi version: [for example `milsi --version` → 0.3.0]
+- Milsi version: [for example `milsi --version` → 0.4.0]
 - Architecture: [x86_64, aarch64]
 
 ## More details
