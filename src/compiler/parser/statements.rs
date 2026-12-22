@@ -10,6 +10,8 @@ impl Parser<'_> {
             TokenKind::Let => self.parse_let(),
             TokenKind::If => self.parse_if(),
             TokenKind::While => self.parse_while(),
+            TokenKind::For => self.parse_for(),
+            TokenKind::Try => self.parse_try(),
             TokenKind::Return => self.parse_return(),
             TokenKind::Break => self.parse_break_or_continue(true),
             TokenKind::Continue => self.parse_break_or_continue(false),
@@ -27,6 +29,16 @@ impl Parser<'_> {
             TokenKind::Else => Err(self.error_here(
                 "`else` without a matching `if`",
                 "move `else` directly after an `if` block",
+            )),
+            TokenKind::Use => Err(self
+                .error_here(
+                    "`use` cannot be resolved here",
+                    "the imported file was not found",
+                )
+                .with_help("put `use \"path.mls\"` on its own line at the top of the file")),
+            TokenKind::Catch => Err(self.error_here(
+                "`catch` without a matching `try`",
+                "move `catch` directly after a `try` block",
             )),
             _ => self.parse_expression_statement(),
         }
@@ -127,6 +139,56 @@ impl Parser<'_> {
         let body = self.parse_block()?;
         let span = while_token.span.join(body.span);
         Ok(Stmt::new(StmtKind::While { condition, body }, span))
+    }
+
+    fn parse_for(&mut self) -> Result<Stmt, Diagnostic> {
+        let for_token = self.advance();
+        let (name, name_span) = self.expect_identifier(
+            "expected a variable name after `for`",
+            "loop variable expected",
+        )?;
+        self.expect(
+            &TokenKind::In,
+            "expected `in` after the loop variable",
+            "for loops read `for name in items`",
+        )?;
+        let iterable = self.parse_expression()?;
+        let body = self.parse_block()?;
+        let span = for_token.span.join(body.span);
+        Ok(Stmt::new(
+            StmtKind::For {
+                name,
+                name_span,
+                iterable,
+                body,
+            },
+            span,
+        ))
+    }
+
+    fn parse_try(&mut self) -> Result<Stmt, Diagnostic> {
+        let try_token = self.advance();
+        let body = self.parse_block()?;
+        self.expect(
+            &TokenKind::Catch,
+            "expected `catch` after the `try` block",
+            "add `catch name { ... }` to handle the error",
+        )?;
+        let (error_name, error_span) = self.expect_identifier(
+            "expected a variable name after `catch`",
+            "error variable expected",
+        )?;
+        let catch_body = self.parse_block()?;
+        let span = try_token.span.join(catch_body.span);
+        Ok(Stmt::new(
+            StmtKind::Try {
+                body,
+                error_name,
+                error_span,
+                catch_body,
+            },
+            span,
+        ))
     }
 
     fn parse_return(&mut self) -> Result<Stmt, Diagnostic> {

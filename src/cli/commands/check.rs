@@ -2,9 +2,8 @@ use std::process::ExitCode;
 
 use crate::cli::arguments::CheckArgs;
 use crate::cli::status;
-use crate::compiler::compile;
 
-use super::common::{failure, load_target, report_diagnostics};
+use super::common::{compile_or_report, load_target};
 
 pub fn execute(arguments: CheckArgs) -> ExitCode {
     let target = match load_target(arguments.file.as_deref()) {
@@ -13,14 +12,11 @@ pub fn execute(arguments: CheckArgs) -> ExitCode {
     };
     let started = status::start();
     status::checking(&target.package);
-    match compile(&target.source) {
+    match compile_or_report(&target.source) {
         Ok(_) => {
             status::finished(started);
             ExitCode::SUCCESS
         }
-        Err(diagnostics) => {
-            report_diagnostics(&diagnostics, &target.source);
-            failure()
-        }
+        Err(code) => code,
     }
 }

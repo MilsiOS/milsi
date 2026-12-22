@@ -177,6 +177,44 @@ impl SemanticAnalyzer {
                 self.analyze_block(body);
                 self.loop_depth -= 1;
             }
+            StmtKind::For {
+                name,
+                name_span: _,
+                iterable,
+                body,
+            } => {
+                self.analyze_expression(iterable);
+                self.scopes.push();
+                self.scopes.define(
+                    name.clone(),
+                    Binding {
+                        mutable: false,
+                        kind: BindingKind::Variable,
+                    },
+                );
+                self.loop_depth += 1;
+                self.analyze_block(body);
+                self.loop_depth -= 1;
+                self.scopes.pop();
+            }
+            StmtKind::Try {
+                body,
+                error_name,
+                error_span: _,
+                catch_body,
+            } => {
+                self.analyze_block(body);
+                self.scopes.push();
+                self.scopes.define(
+                    error_name.clone(),
+                    Binding {
+                        mutable: false,
+                        kind: BindingKind::Variable,
+                    },
+                );
+                self.analyze_block(catch_body);
+                self.scopes.pop();
+            }
             StmtKind::Return { value } => {
                 if self.function_depth == 0 {
                     self.diagnostics.push(
@@ -227,12 +265,59 @@ impl SemanticAnalyzer {
                     self.analyze_expression(item);
                 }
             }
+            ExprKind::Map(entries) => {
+                let mut keys: Vec<&str> = Vec::new();
+                for (key, value) in entries {
+                    if keys.contains(&key.as_str()) {
+                        self.diagnostics.push(
+                            Diagnostic::new(
+                                format!("duplicate key `{key}` in map literal"),
+                                value.span,
+                            )
+                            .with_label("this key is already used in the map")
+                            .with_help("remove the duplicate entry or rename the key"),
+                        );
+                    } else {
+                        keys.push(key);
+                    }
+                    self.analyze_expression(value);
+                }
+            }
             ExprKind::Index { object, index } => {
                 self.analyze_expression(object);
                 self.analyze_expression(index);
             }
+            ExprKind::IndexAssign {
+                name,
+                name_span,
+                index,
+                value,
+                ..
+            } => {
+                self.analyze_expression(index);
+                self.analyze_expression(value);
+                match self.scopes.lookup(name) {
+                    None => self.diagnostics.push(
+                        Diagnostic::new(format!("undefined variable `{name}`"), *name_span)
+                            .with_label("variable not found")
+                            .with_help(format!("declare it first with `let mut {name} = ...`")),
+                    ),
+                    Some(binding) if !binding.mutable => self.diagnostics.push(
+                        Diagnostic::new(
+                            format!("cannot change an element of immutable variable `{name}`"),
+                            *name_span,
+                        )
+                        .with_label("variable is not declared as `mut`")
+                        .with_help(format!("declare it with `let mut {name} = ...`")),
+                    ),
+                    Some(_) => {}
+                }
+            }
             ExprKind::Variable(name) => {
-                if self.scopes.lookup(name).is_none() {
+                if self.scopes.lookup(name).is_none()
+                    && lookup_builtin(name).is_none()
+                    && !self.functions.contains_key(name)
+                {
                     let help =
                         if lookup_builtin(name).is_some() || self.functions.contains_key(name) {
                             format!("`{name}` is a function; call it as `{name}(...)`")
@@ -335,11 +420,10 @@ impl SemanticAnalyzer {
             }
             return;
         }
-        let help = if self.scopes.lookup(callee).is_some() {
-            format!("`{callee}` is a variable, not a function")
-        } else {
-            format!("declare it with `fn {callee}(...) {{ ... }}` or check the spelling")
-        };
+        if self.scopes.lookup(callee).is_some() {
+            return;
+        }
+        let help = format!("declare it with `fn {callee}(...) {{ ... }}` or check the spelling");
         self.diagnostics.push(
             Diagnostic::new(format!("undefined function `{callee}`"), call_span)
                 .with_label("function not found")

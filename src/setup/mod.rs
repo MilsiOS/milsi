@@ -206,20 +206,35 @@ fn report(plan: &Plan, version: &str) {
         "A terminal that is already open keeps the old PATH. Add the folder for this session:",
     );
     ui::blank();
-    printer.accent(&format!(
-        "  PowerShell: $env:Path = \"$env:Path;{}\"",
-        plan.install_dir.display()
-    ));
-    printer.accent(&format!(
-        "  cmd:        set PATH=%PATH%;{}",
-        plan.install_dir.display()
-    ));
+    let palette = printer.palette();
+    println!(
+        "  {}",
+        palette.text(&format!(
+            "PowerShell: $env:Path = \"$env:Path;{}\"",
+            plan.install_dir.display()
+        ))
+    );
+    println!(
+        "  {}",
+        palette.text(&format!(
+            "cmd:        set PATH=%PATH%;{}",
+            plan.install_dir.display()
+        ))
+    );
     ui::blank();
     printer.dim("Or close every terminal and open a new one, then run:");
     ui::blank();
-    printer.accent(&format!("  {} --version", data::NAME));
-    printer.accent(&format!("  {} new hello", data::NAME));
-    printer.accent("  cd hello");
-    printer.accent(&format!("  {} run", data::NAME));
+    println!(
+        "  {} {}",
+        palette.accent(data::NAME),
+        palette.text("--version")
+    );
+    println!(
+        "  {} {}",
+        palette.accent(data::NAME),
+        palette.text("new hello")
+    );
+    println!("  {}", palette.text("cd hello"));
+    println!("  {} {}", palette.accent(data::NAME), palette.text("run"));
     ui::blank();
 }

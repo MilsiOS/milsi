@@ -43,6 +43,18 @@ pub enum StmtKind {
         condition: Expr,
         body: Block,
     },
+    For {
+        name: String,
+        name_span: Span,
+        iterable: Expr,
+        body: Block,
+    },
+    Try {
+        body: Block,
+        error_name: String,
+        error_span: Span,
+        catch_body: Block,
+    },
     Return {
         value: Option<Expr>,
     },

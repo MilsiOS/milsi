@@ -19,7 +19,7 @@ pub fn execute() -> ExitCode {
         Err(code) => return code,
     };
     let program = match compile_or_report(&source) {
-        Ok(program) => program,
+        Ok((program, _)) => program,
         Err(code) => return code,
     };
 

@@ -88,7 +88,44 @@ pub const BUILTINS: &[Builtin] = &[
         min_args: 2,
         max_args: 2,
     },
+    Builtin {
+        name: "range",
+        min_args: 2,
+        max_args: 3,
+    },
+    Builtin {
+        name: "keys",
+        min_args: 1,
+        max_args: 1,
+    },
+    Builtin {
+        name: "has",
+        min_args: 2,
+        max_args: 2,
+    },
+    Builtin {
+        name: "read_file",
+        min_args: 1,
+        max_args: 1,
+    },
+    Builtin {
+        name: "write_file",
+        min_args: 2,
+        max_args: 2,
+    },
+    Builtin {
+        name: "append_file",
+        min_args: 2,
+        max_args: 2,
+    },
+    Builtin {
+        name: "exists",
+        min_args: 1,
+        max_args: 1,
+    },
 ];
+
+const MAX_RANGE_ITEMS: usize = 1_000_000;
 
 pub fn lookup(name: &str) -> Option<&'static Builtin> {
     BUILTINS.iter().find(|builtin| builtin.name == name)
@@ -139,7 +176,8 @@ pub fn call(name: &str, arguments: Vec<Value>, span: Span) -> Result<Value, Diag
         "len" => match &arguments[0] {
             Value::String(text) => Ok(Value::Integer(text.chars().count() as i64)),
             Value::Array(items) => Ok(Value::Integer(items.len() as i64)),
-            other => Err(type_error(name, &["string", "array"], other, span)),
+            Value::Map(entries) => Ok(Value::Integer(entries.len() as i64)),
+            other => Err(type_error(name, &["string", "array", "map"], other, span)),
         },
         "type" => Ok(Value::String(arguments[0].type_name().to_string())),
         "str" => Ok(Value::String(arguments[0].display_string())),
@@ -182,6 +220,31 @@ pub fn call(name: &str, arguments: Vec<Value>, span: Span) -> Result<Value, Diag
             other => Err(type_error(name, &["array"], other, span)),
         },
         "contains" => contains(&arguments[0], &arguments[1], span),
+        "range" => range(&arguments, span),
+        "keys" => match &arguments[0] {
+            Value::Map(entries) => Ok(Value::Array(
+                entries
+                    .iter()
+                    .map(|(key, _)| Value::String(key.clone()))
+                    .collect(),
+            )),
+            other => Err(type_error(name, &["map"], other, span)),
+        },
+        "has" => match (&arguments[0], &arguments[1]) {
+            (Value::Map(entries), Value::String(key)) => {
+                Ok(Value::Bool(entries.iter().any(|(name, _)| name == key)))
+            }
+            (Value::Map(_), other) => Err(error(
+                name,
+                &format!("map keys are strings, found `{}`", other.type_name()),
+                span,
+            )),
+            (other, _) => Err(type_error(name, &["map"], other, span)),
+        },
+        "read_file" => read_file(&arguments[0], span),
+        "write_file" => write_file(&arguments[0], &arguments[1], false, span),
+        "append_file" => write_file(&arguments[0], &arguments[1], true, span),
+        "exists" => exists(&arguments[0], span),
         _ => Err(error(name, "unknown builtin function", span)),
     }
 }
@@ -281,6 +344,86 @@ fn contains(haystack: &Value, needle: &Value, span: Span) -> Result<Value, Diagn
         }
         (other, _) => Err(type_error("contains", &["string", "array"], other, span)),
     }
+}
+
+fn range(arguments: &[Value], span: Span) -> Result<Value, Diagnostic> {
+    let numbers = arguments
+        .iter()
+        .map(|argument| match argument {
+            Value::Integer(value) => Ok(*value),
+            other => Err(type_error("range", &["integer"], other, span)),
+        })
+        .collect::<Result<Vec<i64>, Diagnostic>>()?;
+    let start = numbers[0];
+    let end = numbers[1];
+    let step = numbers.get(2).copied().unwrap_or(1);
+    if step == 0 {
+        return Err(error("range", "the step cannot be zero", span));
+    }
+    let mut items = Vec::new();
+    let mut current = start;
+    while if step > 0 {
+        current < end
+    } else {
+        current > end
+    } {
+        if items.len() >= MAX_RANGE_ITEMS {
+            return Err(error(
+                "range",
+                &format!("the range is larger than {MAX_RANGE_ITEMS} values"),
+                span,
+            ));
+        }
+        items.push(Value::Integer(current));
+        current += step;
+    }
+    Ok(Value::Array(items))
+}
+
+fn path_argument(name: &str, value: &Value, span: Span) -> Result<String, Diagnostic> {
+    match value {
+        Value::String(path) => Ok(path.clone()),
+        other => Err(type_error(name, &["string"], other, span)),
+    }
+}
+
+fn read_file(value: &Value, span: Span) -> Result<Value, Diagnostic> {
+    let path = path_argument("read_file", value, span)?;
+    std::fs::read_to_string(&path)
+        .map(Value::String)
+        .map_err(|cause| error("read_file", &format!("cannot read `{path}`: {cause}"), span))
+}
+
+fn write_file(
+    path: &Value,
+    contents: &Value,
+    append: bool,
+    span: Span,
+) -> Result<Value, Diagnostic> {
+    let name = if append { "append_file" } else { "write_file" };
+    let path = path_argument(name, path, span)?;
+    let text = match contents {
+        Value::String(text) => text.clone(),
+        other => other.display_string(),
+    };
+    let result = if append {
+        use std::io::Write;
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&path)
+            .and_then(|mut file| file.write_all(text.as_bytes()))
+    } else {
+        std::fs::write(&path, text)
+    };
+    result
+        .map(|_| Value::Unit)
+        .map_err(|cause| error(name, &format!("cannot write `{path}`: {cause}"), span))
+}
+
+fn exists(value: &Value, span: Span) -> Result<Value, Diagnostic> {
+    let path = path_argument("exists", value, span)?;
+    Ok(Value::Bool(std::path::Path::new(&path).exists()))
 }
 
 fn error(name: &str, message: &str, span: Span) -> Diagnostic {

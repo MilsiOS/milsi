@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use crate::compiler::ast::Program;
 use crate::compiler::compile;
 use crate::diagnostics::{Diagnostic, SourceFile, render_diagnostic};
-use crate::project::{ENTRY_FILE, Project, ProjectError};
+use crate::project::{ENTRY_FILE, Project, ProjectError, expand_imports};
 use crate::ui::colors;
 use crate::ui::output::Printer;
 
@@ -106,11 +106,20 @@ fn directory(path: &Path) -> PathBuf {
     }
 }
 
-pub fn compile_or_report(source: &SourceFile) -> Result<Program, ExitCode> {
-    match compile(source) {
-        Ok(program) => Ok(program),
+pub fn compile_or_report(source: &SourceFile) -> Result<(Program, SourceFile), ExitCode> {
+    let source = match expand_imports(source) {
+        Ok(source) => source,
+        Err(message) => {
+            let printer = Printer::new();
+            printer.error(&message);
+            printer.help("check the path in `use \"file.mls\"` and that the file exists");
+            return Err(failure());
+        }
+    };
+    match compile(&source) {
+        Ok(program) => Ok((program, source)),
         Err(diagnostics) => {
-            report_diagnostics(&diagnostics, source);
+            report_diagnostics(&diagnostics, &source);
             Err(failure())
         }
     }

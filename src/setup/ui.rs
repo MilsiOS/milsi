@@ -94,11 +94,20 @@ pub fn menu(plan: &Plan) -> Choice {
     options(plan);
     loop {
         println!(
-            "{}",
-            palette.accent("1) Proceed with standard installation (default - just press enter)")
+            "{} {}",
+            palette.accent("1)"),
+            palette.text("Proceed with standard installation (default - just press enter)")
         );
-        println!("{}", palette.accent("2) Customize installation"));
-        println!("{}", palette.accent("3) Cancel installation"));
+        println!(
+            "{} {}",
+            palette.accent("2)"),
+            palette.text("Customize installation")
+        );
+        println!(
+            "{} {}",
+            palette.accent("3)"),
+            palette.text("Cancel installation")
+        );
         print!("{}", palette.bold("> "));
         let _ = io::stdout().flush();
         match read_line().as_str() {

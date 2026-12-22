@@ -7,6 +7,8 @@ pub enum Value {
     Bool(bool),
     String(String),
     Array(Vec<Value>),
+    Map(Vec<(String, Value)>),
+    Function(String),
     Unit,
 }
 
@@ -18,6 +20,8 @@ impl Value {
             Value::Bool(_) => "boolean",
             Value::String(_) => "string",
             Value::Array(_) => "array",
+            Value::Map(_) => "map",
+            Value::Function(_) => "function",
             Value::Unit => "unit",
         }
     }
@@ -32,6 +36,17 @@ impl Value {
                 let items: Vec<String> = values.iter().map(Value::display_string).collect();
                 format!("[{}]", items.join(", "))
             }
+            Value::Map(entries) => {
+                let items: Vec<String> = entries
+                    .iter()
+                    .map(|(key, value)| match value {
+                        Value::String(text) => format!("{:?}: {:?}", key, text),
+                        other => format!("{:?}: {}", key, other.display_string()),
+                    })
+                    .collect();
+                format!("{{{}}}", items.join(", "))
+            }
+            Value::Function(name) => format!("<fn {name}>"),
             Value::Unit => "()".to_string(),
         }
     }
@@ -47,6 +62,16 @@ impl Value {
             (Value::Array(left), Value::Array(right)) => {
                 left.len() == right.len() && left.iter().zip(right).all(|(a, b)| a.equals(b))
             }
+            (Value::Map(left), Value::Map(right)) => {
+                left.len() == right.len()
+                    && left.iter().all(|(key, value)| {
+                        right
+                            .iter()
+                            .find(|(other, _)| other == key)
+                            .is_some_and(|(_, other)| value.equals(other))
+                    })
+            }
+            (Value::Function(left), Value::Function(right)) => left == right,
             (Value::Unit, Value::Unit) => true,
             _ => false,
         }

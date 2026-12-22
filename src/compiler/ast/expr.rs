@@ -19,6 +19,7 @@ pub enum ExprKind {
     Bool(bool),
     String(String),
     Array(Vec<Expr>),
+    Map(Vec<(String, Expr)>),
     Variable(String),
     Unary {
         operator: UnaryOperator,
@@ -42,6 +43,13 @@ pub enum ExprKind {
     Index {
         object: Box<Expr>,
         index: Box<Expr>,
+    },
+    IndexAssign {
+        name: String,
+        name_span: Span,
+        index: Box<Expr>,
+        operator: AssignOperator,
+        value: Box<Expr>,
     },
 }
 

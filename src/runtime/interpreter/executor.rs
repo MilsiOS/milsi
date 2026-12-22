@@ -121,6 +121,18 @@ impl<'a, 'o> Interpreter<'a, 'o> {
                 }
             }
             StmtKind::While { condition, body } => self.execute_while(condition, body, environment),
+            StmtKind::For {
+                name,
+                iterable,
+                body,
+                ..
+            } => self.execute_for(name, iterable, body, environment),
+            StmtKind::Try {
+                body,
+                error_name,
+                catch_body,
+                ..
+            } => self.execute_try(body, error_name, catch_body, environment),
             StmtKind::Return { value } => {
                 let value = match value {
                     Some(expression) => self.evaluate(expression, environment)?,
@@ -167,6 +179,69 @@ impl<'a, 'o> Interpreter<'a, 'o> {
             }
         }
         Ok(Flow::Normal)
+    }
+
+    fn execute_for(
+        &mut self,
+        name: &str,
+        iterable: &Expr,
+        body: &Block,
+        environment: &mut Environment,
+    ) -> Result<Flow, Diagnostic> {
+        let value = self.evaluate(iterable, environment)?;
+        let items = match value {
+            Value::Array(items) => items,
+            Value::String(text) => text
+                .chars()
+                .map(|ch| Value::String(ch.to_string()))
+                .collect(),
+            other => {
+                return Err(Diagnostic::new(
+                    format!(
+                        "`for` needs an array or a string, found {}",
+                        other.type_name()
+                    ),
+                    iterable.span,
+                )
+                .with_label("iterable value expected")
+                .with_help("use an array such as `[1, 2, 3]`, a string, or `range(0, 10)`"));
+            }
+        };
+        for item in items {
+            environment.push_scope();
+            environment.define(name.to_string(), item, false);
+            let result = self.execute_statements(&body.statements, environment);
+            environment.pop_scope();
+            match result? {
+                Flow::Normal | Flow::Continue(_) => {}
+                Flow::Break(_) => break,
+                Flow::Return(value) => return Ok(Flow::Return(value)),
+            }
+        }
+        Ok(Flow::Normal)
+    }
+
+    fn execute_try(
+        &mut self,
+        body: &Block,
+        error_name: &str,
+        catch_body: &Block,
+        environment: &mut Environment,
+    ) -> Result<Flow, Diagnostic> {
+        match self.execute_block(body, environment) {
+            Ok(flow) => Ok(flow),
+            Err(diagnostic) => {
+                let message = match &diagnostic.help {
+                    Some(help) => format!("{} ({help})", diagnostic.message),
+                    None => diagnostic.message.clone(),
+                };
+                environment.push_scope();
+                environment.define(error_name.to_string(), Value::String(message), false);
+                let result = self.execute_block(catch_body, environment);
+                environment.pop_scope();
+                result
+            }
+        }
     }
 
     pub(super) fn call_function(

@@ -789,3 +789,206 @@ fn reports_builtin_arity_errors() {
         errors[0].message
     );
 }
+
+#[test]
+fn iterates_arrays_strings_and_ranges_with_for() {
+    let source = r#"
+let mut total = 0
+for value in [1, 2, 3] {
+    total += value
+}
+print(total)
+
+for letter in "abc" {
+    print(letter)
+}
+
+for index in range(0, 5, 2) {
+    print(index)
+}
+
+for value in [1, 2, 3, 4] {
+    if value == 2 {
+        continue
+    }
+    if value == 4 {
+        break
+    }
+    print("kept {}", value)
+}
+"#;
+    assert_eq!(
+        run(source).unwrap(),
+        "6\na\nb\nc\n0\n2\n4\nkept 1\nkept 3\n"
+    );
+}
+
+#[test]
+fn assigns_array_elements_and_reports_errors() {
+    let source = r#"
+let mut items = [1, 2, 3]
+items[0] = 10
+items[1] += 5
+items[-1] = 9
+print(items)
+"#;
+    assert_eq!(run(source).unwrap(), "[10, 7, 9]\n");
+
+    let immutable = compile_errors("let items = [1]\nitems[0] = 2\n");
+    assert!(
+        immutable[0]
+            .message
+            .contains("cannot change an element of immutable variable `items`"),
+        "{:?}",
+        immutable
+    );
+
+    let bounds = runtime_error("let mut items = [1]\nitems[3] = 2\n");
+    assert!(
+        bounds.message.contains("out of bounds"),
+        "{}",
+        bounds.message
+    );
+}
+
+#[test]
+fn indexes_strings_and_reads_map_entries() {
+    let source = r#"
+let text = "Milsi"
+print(text[0])
+print(text[-1])
+print(len(text))
+
+let mut person = {"name": "Ada", "age": 36}
+person["age"] += 1
+person["city"] = "London"
+print(person["name"])
+print(person["age"])
+print(len(person))
+print(keys(person))
+print(has(person, "city"))
+print(has(person, "job"))
+print(type(person))
+"#;
+    assert_eq!(
+        run(source).unwrap(),
+        "M\ni\n5\nAda\n37\n3\n[name, age, city]\ntrue\nfalse\nmap\n"
+    );
+}
+
+#[test]
+fn reports_missing_map_keys_and_duplicate_literals() {
+    let missing = runtime_error("let person = {\"name\": \"Ada\"}\nprint(person[\"age\"])\n");
+    assert!(missing.message.contains("map has no key `age`"));
+
+    let duplicates = compile_errors("let person = {\"a\": 1, \"a\": 2}\n");
+    assert!(
+        duplicates[0].message.contains("duplicate key `a`"),
+        "{duplicates:?}"
+    );
+
+    let wrong_key = runtime_error("let person = {\"a\": 1}\nprint(person[0])\n");
+    assert!(wrong_key.message.contains("map key must be a string"));
+}
+
+#[test]
+fn stores_functions_in_variables_and_parameters() {
+    let source = r#"
+fn double(value) {
+    return value * 2
+}
+
+fn apply(function, value) {
+    return function(value)
+}
+
+let twice = double
+print(twice(21))
+print(apply(double, 5))
+print(apply(twice, 1))
+"#;
+    assert_eq!(run(source).unwrap(), "42\n10\n2\n");
+
+    let not_a_function = runtime_error("let value = 1\nvalue()\n");
+    assert!(
+        not_a_function
+            .message
+            .contains("is a integer, not a function"),
+        "{}",
+        not_a_function.message
+    );
+}
+
+#[test]
+fn catches_runtime_errors_with_try_and_catch() {
+    let source = r#"
+let mut items = [1]
+
+try {
+    print(items[5])
+} catch problem {
+    print("first: {}", problem)
+}
+
+try {
+    print(1 / 0)
+} catch problem {
+    print("second: {}", problem)
+}
+
+print("done")
+"#;
+    assert_eq!(
+        run(source).unwrap(),
+        "first: index 5 is out of bounds for an array of length 1 (valid indexes are 0 to 0)\nsecond: division by zero (check the divisor before dividing)\ndone\n"
+    );
+}
+
+#[test]
+fn reads_and_writes_files() {
+    let directory = std::env::temp_dir().join(format!("milsi-files-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    let path = directory.join("notes.txt");
+    let escaped = path
+        .display()
+        .to_string()
+        .replace(std::path::MAIN_SEPARATOR, "/");
+    let quote = char::from(34);
+    let newline = char::from(10);
+    let source = [
+        format!("let path = {quote}{escaped}{quote}"),
+        format!("write_file(path, {quote}first{quote})"),
+        format!("append_file(path, {quote}second{quote})"),
+        "print(read_file(path))".to_string(),
+        "print(exists(path))".to_string(),
+    ]
+    .join(&newline.to_string());
+    assert_eq!(
+        run(&source).unwrap(),
+        format!("firstsecond{newline}true{newline}")
+    );
+    std::fs::remove_dir_all(&directory).unwrap();
+}
+
+#[test]
+fn expands_imports_from_another_file() {
+    let directory = std::env::temp_dir().join(format!("milsi-imports-{}", std::process::id()));
+    std::fs::create_dir_all(&directory).unwrap();
+    std::fs::write(
+        directory.join("lib.mls"),
+        "fn double(value) {\n    return value * 2\n}\n",
+    )
+    .unwrap();
+    let main = directory.join("main.mls");
+    std::fs::write(&main, "use \"lib.mls\"\n\nprint(double(21))\n").unwrap();
+
+    let source = milsi::diagnostics::SourceFile::read(&main).unwrap();
+    let expanded = milsi::project::expand_imports(&source).unwrap();
+    let program = milsi::compiler::compile(&expanded).unwrap();
+    let mut output = Vec::new();
+    Interpreter::execute_with_input(&program, &mut output, Box::new(Cursor::new(Vec::new())))
+        .unwrap();
+    assert_eq!(String::from_utf8(output).unwrap(), "42\n");
+
+    std::fs::remove_dir_all(&directory).unwrap();
+}

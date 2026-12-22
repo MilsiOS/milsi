@@ -17,8 +17,8 @@ pub fn execute(arguments: RunArgs) -> ExitCode {
     if !arguments.quiet {
         status::compiling(&target.package);
     }
-    let program = match compile_or_report(&target.source) {
-        Ok(program) => program,
+    let (program, source) = match compile_or_report(&target.source) {
+        Ok(compiled) => compiled,
         Err(code) => return code,
     };
     if !arguments.quiet {
@@ -35,7 +35,7 @@ pub fn execute(arguments: RunArgs) -> ExitCode {
     match result {
         Ok(()) => ExitCode::SUCCESS,
         Err(diagnostic) => {
-            eprintln!("{}", render_diagnostic(&diagnostic, Some(&target.source)));
+            eprintln!("{}", render_diagnostic(&diagnostic, Some(&source)));
             failure()
         }
     }

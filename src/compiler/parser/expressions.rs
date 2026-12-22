@@ -22,21 +22,40 @@ impl Parser<'_> {
         };
         self.advance();
         let value = self.parse_assignment()?;
-        let ExprKind::Variable(name) = target.kind else {
-            return Err(Diagnostic::new("invalid assignment target", target.span)
-                .with_label("only a variable can be assigned")
-                .with_help("assign to a variable name, for example `count = count + 1`"));
-        };
         let span = target.span.join(value.span);
-        Ok(Expr::new(
-            ExprKind::Assign {
-                name,
-                name_span: target.span,
-                operator,
-                value: Box::new(value),
-            },
-            span,
-        ))
+        match target.kind {
+            ExprKind::Variable(name) => Ok(Expr::new(
+                ExprKind::Assign {
+                    name,
+                    name_span: target.span,
+                    operator,
+                    value: Box::new(value),
+                },
+                span,
+            )),
+            ExprKind::Index { object, index } => {
+                let ExprKind::Variable(name) = object.kind else {
+                    return Err(Diagnostic::new("invalid assignment target", target.span)
+                        .with_label("only an element of a variable can be assigned")
+                        .with_help("store the collection in a variable first"));
+                };
+                Ok(Expr::new(
+                    ExprKind::IndexAssign {
+                        name,
+                        name_span: object.span,
+                        index,
+                        operator,
+                        value: Box::new(value),
+                    },
+                    span,
+                ))
+            }
+            _ => Err(Diagnostic::new("invalid assignment target", target.span)
+                .with_label("only a variable or an element can be assigned")
+                .with_help(
+                    "assign to a name or an element, for example `count = 1` or `items[0] = 1`",
+                )),
+        }
     }
 
     fn parse_or(&mut self) -> Result<Expr, Diagnostic> {
@@ -192,6 +211,50 @@ impl Parser<'_> {
                     "array literal is missing `]`",
                 )?;
                 Ok(Expr::new(ExprKind::Array(items), span.join(close.span)))
+            }
+            TokenKind::LeftBrace => {
+                let mut entries = Vec::new();
+                if !self.check(&TokenKind::RightBrace) {
+                    loop {
+                        let key_span = self.peek_span();
+                        let key = match self.peek_kind().clone() {
+                            TokenKind::String(key) => key,
+                            other => {
+                                return Err(Diagnostic::new(
+                                    format!(
+                                        "expected a string key in a map literal, found {}",
+                                        other.describe()
+                                    ),
+                                    key_span,
+                                )
+                                .with_label("map keys are strings")
+                                .with_help(
+                                    "write the key as a string, for example `{\"name\": 1}`",
+                                ));
+                            }
+                        };
+                        self.advance();
+                        self.expect(
+                            &TokenKind::Colon,
+                            "expected `:` after the map key",
+                            "add `: value` after the key",
+                        )?;
+                        let item = self.parse_expression()?;
+                        entries.push((key, item));
+                        if !self.consume(&TokenKind::Comma) {
+                            break;
+                        }
+                        if self.check(&TokenKind::RightBrace) {
+                            break;
+                        }
+                    }
+                }
+                let close = self.expect(
+                    &TokenKind::RightBrace,
+                    "expected `}` after map entries",
+                    "map literal is missing `}`",
+                )?;
+                Ok(Expr::new(ExprKind::Map(entries), span.join(close.span)))
             }
             TokenKind::LeftParen => {
                 let inner = self.parse_expression()?;
