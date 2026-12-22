@@ -3,7 +3,7 @@ import { editPattern } from '../repository'
 export const en = {
   label: 'English',
   lang: 'en',
-  description: 'Documentation for Milsi, a small scripting language with a Rust-like syntax.',
+  description: 'Documentation for Milsi, a small interpreted general-purpose language with a Rust-like syntax.',
   themeConfig: {
     nav: [
       { text: 'Guide', link: '/', activeMatch: '^/(guide/|$)' },

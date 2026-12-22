@@ -16,11 +16,11 @@ export default defineConfig({
   title: 'Milsi',
   titleTemplate: ':title | Milsi',
   cleanUrls: true,
-  appearance: 'force-dark',
+  appearance: 'force-light',
   sitemap: { hostname: `https://milsios.github.io${base}` },
   head: [
     ['link', { rel: 'icon', type: 'image/svg+xml', href: `${base}favicon.svg` }],
-    ['meta', { name: 'color-scheme', content: 'dark' }]
+    ['meta', { name: 'color-scheme', content: 'light' }]
   ],
   markdown: {
     theme: codeTheme,
