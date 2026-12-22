@@ -1,6 +1,6 @@
 project:
   name: "milsi"
-  version: "0.2.3"
+  version: "0.3.0"
   edition: "2026"
 
 dependencies: {}

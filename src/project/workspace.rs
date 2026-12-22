@@ -3,9 +3,11 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
+use crate::ui::colors;
+
 use super::config::{ConfigError, MANIFEST_FILE, ProjectConfig, ProjectInfo, parse_config};
 
-pub const ENTRY_FILE: &str = "src/main.mls";
+pub use crate::config::data::ENTRY_FILE;
 
 #[derive(Debug, Clone)]
 pub struct Project {
@@ -135,7 +137,7 @@ impl ProjectError {
     pub fn render(&self) -> String {
         match self {
             ProjectError::Config(error) => error.render(),
-            other => format!("error: {other}"),
+            other => format!("{} {other}", colors::palette().error("error:")),
         }
     }
 }

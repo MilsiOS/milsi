@@ -4,6 +4,7 @@ use std::fs;
 
 use common::TempDir;
 use milsi::compiler::compile;
+use milsi::config::data::VERSION;
 use milsi::diagnostics::SourceFile;
 use milsi::project::{
     Project, ProjectError, build_project, create_project, parse_config, validate_edition,
@@ -242,7 +243,7 @@ fn creates_project_and_builds_a_checked_artifact() {
 
     let project = Project::discover(&destination).unwrap();
     assert_eq!(project.name(), "starter");
-    assert_eq!(project.version(), "0.2.3");
+    assert_eq!(project.version(), VERSION);
     assert_eq!(project.edition(), "2026");
 
     let source = SourceFile::new(
@@ -251,7 +252,10 @@ fn creates_project_and_builds_a_checked_artifact() {
     );
     compile(&source).unwrap();
     let artifact = build_project(&project, &source).unwrap();
-    assert_eq!(artifact.relative_artifact, "target/milsi/starter-0.2.3.mls");
+    assert_eq!(
+        artifact.relative_artifact,
+        format!("target/milsi/starter-{VERSION}.mls")
+    );
     assert_eq!(
         fs::read_to_string(&artifact.artifact_path).unwrap(),
         source.text()
@@ -260,7 +264,7 @@ fn creates_project_and_builds_a_checked_artifact() {
     assert!(manifest.contains("name: starter"), "{manifest}");
     assert!(manifest.contains("entry: src/main.mls"), "{manifest}");
     assert!(
-        manifest.contains("artifact: starter-0.2.3.mls"),
+        manifest.contains(&format!("artifact: starter-{VERSION}.mls")),
         "{manifest}"
     );
 

@@ -4,6 +4,7 @@ use std::process::ExitCode;
 use crate::cli::status;
 use crate::formatter::format_source;
 use crate::project::ENTRY_FILE;
+use crate::ui::output::Printer;
 
 use super::common::{failure, load_project, load_source};
 
@@ -22,7 +23,7 @@ pub fn execute() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if let Err(error) = fs::write(project.entry_path(), &formatted) {
-        eprintln!("error: failed to write `{ENTRY_FILE}`: {error}");
+        Printer::new().error(&format!("failed to write `{ENTRY_FILE}`: {error}"));
         return failure();
     }
     status::status("Formatted", ENTRY_FILE);

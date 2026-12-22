@@ -6,13 +6,20 @@ use std::process::ExitCode;
 
 use clap::Parser;
 
+use crate::config::data;
 use crate::console;
+use crate::version;
 
 use arguments::{Cli, Command};
 
 pub fn run() -> ExitCode {
     console::init();
-    let cli = Cli::parse_from(command_line());
+    let arguments = command_line();
+    if version_requested(&arguments) {
+        version::print_version();
+        return ExitCode::SUCCESS;
+    }
+    let cli = Cli::parse_from(arguments);
     match cli.command {
         Command::New(arguments) => commands::new(arguments),
         Command::Run(arguments) => commands::run(arguments),
@@ -27,9 +34,10 @@ pub fn run() -> ExitCode {
 
 fn command_line() -> Vec<String> {
     let mut arguments: Vec<String> = std::env::args().skip(1).collect();
-    if arguments.len() == 1 && arguments[0] == "-v" {
-        arguments[0] = "--version".to_string();
-    }
-    arguments.insert(0, "milsi".to_string());
+    arguments.insert(0, data::NAME.to_string());
     arguments
+}
+
+fn version_requested(arguments: &[String]) -> bool {
+    arguments.len() == 2 && matches!(arguments[1].as_str(), "-V" | "-v" | "--version")
 }

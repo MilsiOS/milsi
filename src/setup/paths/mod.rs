@@ -20,8 +20,8 @@ pub fn executable_name(base: &str) -> String {
 
 pub fn default_install_dir() -> PathBuf {
     home_dir()
-        .map(|home| home.join(".milsi").join("bin"))
-        .unwrap_or_else(|| PathBuf::from(".milsi").join("bin"))
+        .map(|home| home.join(crate::config::data::INSTALL_DIR).join("bin"))
+        .unwrap_or_else(|| PathBuf::from(crate::config::data::INSTALL_DIR).join("bin"))
 }
 
 fn home_dir() -> Option<PathBuf> {

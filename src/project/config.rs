@@ -4,10 +4,9 @@ use serde::Deserialize;
 
 use crate::diagnostics::{Diagnostic, SourceFile, render_diagnostic};
 
-pub const MANIFEST_FILE: &str = "milsi.yaml";
-pub const DEFAULT_VERSION: &str = "0.2.3";
-pub const DEFAULT_EDITION: &str = "2026";
-pub const SUPPORTED_EDITIONS: &[&str] = &["2026"];
+pub use crate::config::data::{
+    DEFAULT_EDITION, DEFAULT_PROJECT_VERSION as DEFAULT_VERSION, MANIFEST_FILE, SUPPORTED_EDITIONS,
+};
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct ProjectConfig {

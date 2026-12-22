@@ -2,6 +2,7 @@ use std::fs;
 use std::process::ExitCode;
 
 use crate::cli::status;
+use crate::ui::output::Printer;
 
 use super::common::{failure, load_project};
 
@@ -16,7 +17,7 @@ pub fn execute() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if let Err(error) = fs::remove_dir_all(&directory) {
-        eprintln!("error: failed to remove `target`: {error}");
+        Printer::new().error(&format!("failed to remove `target`: {error}"));
         return failure();
     }
     status::status("Removed", "target");

@@ -1,5 +1,6 @@
 pub mod cli;
 pub mod compiler;
+pub mod config;
 pub mod console;
 pub mod diagnostics;
 pub mod formatter;
@@ -7,4 +8,5 @@ pub mod project;
 pub mod runtime;
 pub mod setup;
 pub mod standard;
-pub mod style;
+pub mod ui;
+pub mod version;

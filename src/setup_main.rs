@@ -9,7 +9,7 @@ fn invoked_as_language() -> bool {
                 .file_stem()
                 .map(|stem| stem.to_string_lossy().into_owned())
         })
-        .map(|stem| stem.eq_ignore_ascii_case("milsi"))
+        .map(|stem| stem.eq_ignore_ascii_case(milsi::config::data::NAME))
         .unwrap_or(false)
 }
 

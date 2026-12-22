@@ -9,16 +9,22 @@ use std::io::IsTerminal;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
+use crate::ui::output::Printer;
+
 use clap::Parser;
 
+use crate::config::data;
 use crate::console;
+use crate::ui::help::STYLES;
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "milsi-setup",
+    name = data::SETUP_NAME,
     version,
     about = "Installer for the Milsi programming language",
-    long_about = "Install the Milsi programming language and its command-line tool.\n\nRun it without arguments to get an interactive installer. The same file works as `milsi` when you rename it to `milsi.exe`."
+    long_about = "Install the Milsi programming language and its command-line tool.\n\nRun it without arguments to get an interactive installer. The same file works as `milsi` when you rename it to `milsi.exe`.",
+    styles = STYLES,
+    color = clap::ColorChoice::Auto
 )]
 pub struct SetupCli {
     #[arg(short, long, help = "Use the default answers and ask no questions")]
@@ -121,7 +127,7 @@ fn customize(mut plan: Plan) -> Plan {
 }
 
 fn install(plan: &Plan, offline: bool) -> Result<String, String> {
-    let target = plan.install_dir.join(paths::executable_name("milsi"));
+    let target = plan.install_dir.join(paths::executable_name(data::NAME));
     std::fs::create_dir_all(&plan.install_dir).map_err(|error| {
         format!(
             "cannot create the install folder `{}`: {error}",
@@ -146,7 +152,8 @@ fn install(plan: &Plan, offline: bool) -> Result<String, String> {
     }
 
     ui::info(&format!(
-        "installing milsi to {}",
+        "installing {} to {}",
+        data::NAME,
         plan.install_dir.display()
     ));
     set_executable(&target).map_err(|error| format!("cannot finish the installation: {error}"))?;
@@ -184,34 +191,35 @@ fn reported_version(target: &Path) -> String {
         .filter(|output| output.status.success())
         .map(|output| String::from_utf8_lossy(&output.stdout).trim().to_string())
         .filter(|text| !text.is_empty())
-        .unwrap_or_else(|| "milsi (version not reported)".to_string())
+        .unwrap_or_else(|| format!("{} (version not reported)", data::NAME))
 }
 
 fn report(plan: &Plan, version: &str) {
+    let printer = Printer::new();
     ui::blank();
-    ui::success("milsi installed");
+    printer.success(&format!("{} installed", data::NAME));
     ui::blank();
-    ui::success(&format!("version: {version}"));
-    ui::success(&format!("location: {}", plan.install_dir.display()));
+    printer.success(&format!("version: {version}"));
+    printer.success(&format!("location: {}", plan.install_dir.display()));
     ui::blank();
-    println!(
-        "A terminal that is already open keeps the old PATH. Add the folder for this session:"
+    printer.dim(
+        "A terminal that is already open keeps the old PATH. Add the folder for this session:",
     );
     ui::blank();
-    println!(
+    printer.accent(&format!(
         "  PowerShell: $env:Path = \"$env:Path;{}\"",
         plan.install_dir.display()
-    );
-    println!(
+    ));
+    printer.accent(&format!(
         "  cmd:        set PATH=%PATH%;{}",
         plan.install_dir.display()
-    );
+    ));
     ui::blank();
-    println!("Or close every terminal and open a new one, then run:");
+    printer.dim("Or close every terminal and open a new one, then run:");
     ui::blank();
-    println!("  milsi --version");
-    println!("  milsi new hello");
-    println!("  cd hello");
-    println!("  milsi run");
+    printer.accent(&format!("  {} --version", data::NAME));
+    printer.accent(&format!("  {} new hello", data::NAME));
+    printer.accent("  cd hello");
+    printer.accent(&format!("  {} run", data::NAME));
     ui::blank();
 }

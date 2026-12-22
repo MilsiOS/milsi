@@ -3,6 +3,8 @@ use std::io::{self, ErrorKind};
 use std::path::Path;
 use std::process::ExitCode;
 
+use crate::config::data;
+
 use super::{paths, ui};
 
 struct Removal {
@@ -11,17 +13,21 @@ struct Removal {
 }
 
 pub fn execute(install_dir: &Path) -> ExitCode {
-    ui::info(&format!("removing milsi from {}", install_dir.display()));
+    ui::info(&format!(
+        "removing {} from {}",
+        data::NAME,
+        install_dir.display()
+    ));
     let removal = match remove_milsi_files(install_dir) {
         Ok(removal) => removal,
         Err(error) => {
-            ui::error(&format!("cannot remove milsi: {error}"));
+            ui::error(&format!("cannot remove {}: {error}", data::NAME));
             return ExitCode::from(1);
         }
     };
 
     if !removal.found_executable {
-        ui::warn("milsi is not installed in this folder");
+        ui::warn(&format!("{} is not installed in this folder", data::NAME));
     }
     if removal.holds_other_files {
         ui::info("the folder and its PATH entry stay because it holds other files");
@@ -31,13 +37,13 @@ pub fn execute(install_dir: &Path) -> ExitCode {
     }
     if removal.found_executable {
         ui::blank();
-        ui::success("milsi removed");
+        ui::success(&format!("{} removed", data::NAME));
     }
     ExitCode::SUCCESS
 }
 
 fn remove_milsi_files(install_dir: &Path) -> io::Result<Removal> {
-    let executable = paths::executable_name("milsi");
+    let executable = paths::executable_name(data::NAME);
     let found_executable = remove_file_if_present(&install_dir.join(&executable))?;
     for leftover in leftover_names(&executable) {
         remove_file_if_present(&install_dir.join(leftover))?;

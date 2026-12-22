@@ -5,10 +5,12 @@ use std::path::Path;
 
 use serde::Deserialize;
 
+use crate::config::data;
+use crate::ui::output::Printer;
+
 use super::paths;
 
-pub const REPOSITORY: &str = "MilsiOS/milsi";
-const API_URL: &str = "https://api.github.com/repos/MilsiOS/milsi/releases/latest";
+pub use crate::config::data::REPOSITORY;
 
 #[derive(Deserialize)]
 struct Release {
@@ -17,7 +19,7 @@ struct Release {
 
 pub fn base_url() -> String {
     env::var("MILSI_BASE_URL")
-        .unwrap_or_else(|_| format!("https://github.com/{REPOSITORY}/releases"))
+        .unwrap_or_else(|_| data::RELEASES_BASE_URL.to_string())
         .trim_end_matches('/')
         .to_string()
 }
@@ -32,7 +34,7 @@ pub fn target_triplet() -> String {
 }
 
 pub fn asset_name(triplet: &str) -> String {
-    paths::executable_name(&format!("milsi-{triplet}"))
+    paths::executable_name(&format!("{}-{triplet}", data::RELEASE_ASSET_PREFIX))
 }
 
 fn asset_url(version: &str, triplet: &str) -> String {
@@ -49,9 +51,9 @@ fn asset_url(version: &str, triplet: &str) -> String {
 }
 
 fn latest_tag() -> io::Result<String> {
-    let response = ureq::get(API_URL)
+    let response = ureq::get(data::RELEASES_API)
         .set("Accept", "application/vnd.github+json")
-        .set("User-Agent", "milsi-setup")
+        .set("User-Agent", data::SETUP_USER_AGENT)
         .call()
         .map_err(|error| io::Error::other(error.to_string()))?;
     let release: Release = serde_json::from_reader(response.into_reader())
@@ -67,11 +69,15 @@ pub fn fetch_release(version: &str, target: &Path) -> io::Result<()> {
     } else {
         version.to_string()
     };
-    println!("info: syncing channel updates for 'milsi-{tag}-{triplet}'");
-    println!("info: downloading {url}");
+    let printer = Printer::new();
+    printer.info(&format!(
+        "syncing channel updates for '{}-{tag}-{triplet}'",
+        data::RELEASE_ASSET_PREFIX
+    ));
+    printer.info(&format!("downloading {url}"));
 
     let response = ureq::get(&url)
-        .set("User-Agent", "milsi-setup")
+        .set("User-Agent", data::SETUP_USER_AGENT)
         .call()
         .map_err(|error| io::Error::other(error.to_string()))?;
     if response.status() != 200 {
@@ -90,7 +96,7 @@ pub fn fetch_release(version: &str, target: &Path) -> io::Result<()> {
         target
             .file_name()
             .map(|name| name.to_string_lossy().into_owned())
-            .unwrap_or_else(|| "milsi".to_string())
+            .unwrap_or_else(|| data::NAME.to_string())
     ));
     let mut file = fs::File::create(&partial)?;
     let mut reader = response.into_reader();

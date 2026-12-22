@@ -7,6 +7,8 @@ use crate::compiler::ast::Program;
 use crate::compiler::compile;
 use crate::diagnostics::{Diagnostic, SourceFile, render_diagnostic};
 use crate::project::{ENTRY_FILE, Project, ProjectError};
+use crate::ui::colors;
+use crate::ui::output::Printer;
 
 pub const FAILURE_EXIT_CODE: u8 = 1;
 
@@ -23,9 +25,10 @@ pub fn load_project() -> Result<Project, ExitCode> {
 }
 
 pub fn report_project_error(error: &ProjectError) {
+    let palette = colors::palette();
     eprintln!("{}", error.render());
     if let Some(help) = error.help() {
-        eprintln!("   = help: {help}");
+        eprintln!("   {} {}", palette.accent("= help:"), palette.text(&help));
     }
 }
 
@@ -34,8 +37,11 @@ pub fn load_source(project: &Project) -> Result<SourceFile, ExitCode> {
     match fs::read_to_string(&path) {
         Ok(text) => Ok(SourceFile::new(ENTRY_FILE, text)),
         Err(error) => {
-            eprintln!("error: failed to read entry file `{ENTRY_FILE}`: {error}");
-            eprintln!("   = help: a Milsi project must contain `{ENTRY_FILE}`");
+            let printer = Printer::new();
+            printer.error(&format!(
+                "failed to read entry file `{ENTRY_FILE}`: {error}"
+            ));
+            printer.help(&format!("a Milsi project must contain `{ENTRY_FILE}`"));
             Err(failure())
         }
     }
@@ -85,8 +91,9 @@ pub fn load_target(file: Option<&Path>) -> Result<SourceTarget, ExitCode> {
             source,
         }),
         Err(error) => {
-            eprintln!("error: failed to read `{}`: {error}", path.display());
-            eprintln!("   = help: pass the path to an existing `.mls` file");
+            let printer = Printer::new();
+            printer.error(&format!("failed to read `{}`: {error}", path.display()));
+            printer.help("pass the path to an existing `.mls` file");
             Err(failure())
         }
     }

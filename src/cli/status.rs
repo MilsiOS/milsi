@@ -1,6 +1,6 @@
 use std::time::Instant;
 
-use crate::style::{self, DIM, GRAY, ORANGE};
+use crate::ui::output::Printer;
 
 pub fn start() -> Instant {
     Instant::now()
@@ -11,8 +11,7 @@ pub fn elapsed(started: Instant) -> String {
 }
 
 pub fn status(label: &str, message: &str) {
-    let label = style::paint(&format!("{label:>12}"), ORANGE);
-    eprintln!("{label} {}", style::paint(message, GRAY));
+    Printer::new().status(label, message);
 }
 
 pub fn compiling(message: &str) {
@@ -38,7 +37,7 @@ pub fn running(target: &str) {
 }
 
 pub fn note(message: &str) {
-    eprintln!("{}", style::paint(&format!("note: {message}"), DIM));
+    Printer::new().note(message);
 }
 
 pub fn generated(path: &str) {

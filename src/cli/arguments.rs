@@ -2,14 +2,17 @@ use std::path::PathBuf;
 
 use clap::{Args, Parser, Subcommand};
 
-use crate::project::DEFAULT_EDITION;
+use crate::config::data::{DEFAULT_EDITION, NAME};
+use crate::ui::help::STYLES;
 
 #[derive(Debug, Parser)]
 #[command(
-    name = "milsi",
+    name = NAME,
     version,
     about = "Toolchain for the Milsi programming language",
-    long_about = "Create, check, build, run and update Milsi projects. Milsi source files use the .mls extension."
+    long_about = "Create, check, build, run and update Milsi projects. Milsi source files use the .mls extension.",
+    styles = STYLES,
+    color = clap::ColorChoice::Auto
 )]
 pub struct Cli {
     #[command(subcommand)]

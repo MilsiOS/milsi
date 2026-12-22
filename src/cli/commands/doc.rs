@@ -5,6 +5,7 @@ use crate::cli::status;
 use crate::compiler::ast::Program;
 use crate::project::Project;
 use crate::standard::builtins::BUILTINS;
+use crate::ui::output::Printer;
 
 use super::common::{compile_or_report, failure, load_project, load_source};
 
@@ -24,13 +25,13 @@ pub fn execute() -> ExitCode {
 
     let directory = project.root().join("target").join("doc");
     if let Err(error) = fs::create_dir_all(&directory) {
-        eprintln!("error: failed to create `target/doc`: {error}");
+        Printer::new().error(&format!("failed to create `target/doc`: {error}"));
         return failure();
     }
     let index_path = directory.join("index.html");
     let document = render_document(&project, &program);
     if let Err(error) = fs::write(&index_path, document) {
-        eprintln!("error: failed to write `target/doc/index.html`: {error}");
+        Printer::new().error(&format!("failed to write `target/doc/index.html`: {error}"));
         return failure();
     }
     status::generated("target/doc/index.html");

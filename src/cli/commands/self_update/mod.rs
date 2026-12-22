@@ -12,11 +12,11 @@ use std::process::ExitCode;
 use serde::Deserialize;
 
 use crate::cli::arguments::SelfUpdateArgs;
+use crate::config::data;
+use crate::ui::output::Printer;
 
 use replace::replace_executable;
 use version::CURRENT_VERSION;
-
-const GITHUB_API_URL: &str = "https://api.github.com/repos/MilsiOS/milsi/releases/latest";
 
 #[derive(Deserialize, Clone)]
 struct ReleaseAsset {
@@ -31,15 +31,16 @@ struct GitHubRelease {
 }
 
 pub fn execute(arguments: SelfUpdateArgs) -> ExitCode {
+    let printer = Printer::new();
     let target = current_target();
     let exe_ext = exe_extension();
-    let expected_asset = format!("milsi-{target}{exe_ext}");
+    let expected_asset = format!("{}-{target}{exe_ext}", data::RELEASE_ASSET_PREFIX);
 
     let release = match fetch_latest_release() {
         Ok(release) => release,
         Err(error) => {
-            eprintln!("error: failed to fetch latest release: {error}");
-            eprintln!("   = help: check your internet connection");
+            printer.error(&format!("failed to fetch latest release: {error}"));
+            printer.help("check your internet connection");
             return ExitCode::from(1);
         }
     };
@@ -48,82 +49,101 @@ pub fn execute(arguments: SelfUpdateArgs) -> ExitCode {
 
     if arguments.check {
         if latest_version == CURRENT_VERSION {
-            println!("milsi v{CURRENT_VERSION}: you are up to date");
+            printer.success(&format!(
+                "{} v{CURRENT_VERSION}: you are up to date",
+                data::NAME
+            ));
         } else {
-            println!("milsi v{CURRENT_VERSION}: a newer version is available (v{latest_version})");
+            printer.success(&format!(
+                "{} v{CURRENT_VERSION}: a newer version is available (v{latest_version})",
+                data::NAME
+            ));
         }
         return ExitCode::SUCCESS;
     }
 
     if latest_version == CURRENT_VERSION {
-        println!("milsi v{CURRENT_VERSION}: you already have the latest version");
+        printer.success(&format!(
+            "{} v{CURRENT_VERSION}: you already have the latest version",
+            data::NAME
+        ));
         return ExitCode::SUCCESS;
     }
 
     let asset = release
         .assets
         .iter()
-        .find(|a| a.name == expected_asset)
+        .find(|asset| asset.name == expected_asset)
         .cloned();
 
     let Some(asset) = asset else {
-        eprintln!(
-            "error: no release asset found for {target} in release {}",
+        printer.error(&format!(
+            "no release asset found for {target} in release {}",
             release.tag_name
-        );
-        eprintln!("   = help: expected asset `{expected_asset}` in the latest release");
+        ));
+        printer.help(&format!(
+            "expected asset `{expected_asset}` in the latest release"
+        ));
         return ExitCode::from(1);
     };
 
     let current_exe = match env::current_exe() {
         Ok(path) => path,
         Err(error) => {
-            eprintln!("error: cannot determine current executable path: {error}");
+            printer.error(&format!(
+                "cannot determine current executable path: {error}"
+            ));
             return ExitCode::from(1);
         }
     };
 
-    println!(
-        "     Updating milsi v{} -> v{} for {}...",
-        CURRENT_VERSION, latest_version, target
+    printer.status(
+        "Updating",
+        &format!(
+            "{} v{CURRENT_VERSION} -> v{latest_version} for {target}",
+            data::NAME
+        ),
     );
-    println!("     Downloading {}", asset.browser_download_url);
+    printer.status("Downloading", &asset.browser_download_url);
 
     let response = match ureq::get(&asset.browser_download_url).call() {
         Ok(response) => response,
         Err(error) => {
-            eprintln!("error: failed to download update: {error}");
-            eprintln!("   = help: check your internet connection");
+            printer.error(&format!("failed to download update: {error}"));
+            printer.help("check your internet connection");
             return ExitCode::from(1);
         }
     };
 
     if response.status() != 200 {
-        eprintln!("error: download returned status {}", response.status());
+        printer.error(&format!("download returned status {}", response.status()));
         return ExitCode::from(1);
     }
 
     let mut reader = response.into_reader();
-    let temp_path = download_to_temp(&mut reader, &current_exe);
-    let temp_path = match temp_path {
+    let temp_path = match download_to_temp(&mut reader, &current_exe) {
         Ok(path) => path,
         Err(error) => {
-            eprintln!("error: failed to save downloaded update: {error}");
+            printer.error(&format!("failed to save downloaded update: {error}"));
             return ExitCode::from(1);
         }
     };
 
     if let Err(error) = replace_executable(&current_exe, &temp_path) {
-        eprintln!("error: failed to install update: {error}");
-        eprintln!(
-            "   = help: run the installer with elevated privileges or close other milsi processes"
-        );
+        printer.error(&format!("failed to install update: {error}"));
+        printer.help("run the installer with elevated privileges or close other milsi processes");
         let _ = fs::remove_file(&temp_path);
         return ExitCode::from(1);
     }
 
-    println!("     milsi updated to v{} successfully", latest_version);
-    println!("   = help: run `milsi --version` to verify");
+    printer.success(&format!(
+        "{} updated to v{latest_version} successfully",
+        data::NAME
+    ));
+    printer.dim(&format!(
+        "   = help: run `{} --version` to verify",
+        data::NAME
+    ));
     ExitCode::SUCCESS
 }
 
@@ -145,9 +165,9 @@ fn exe_extension() -> &'static str {
 }
 
 fn fetch_latest_release() -> io::Result<GitHubRelease> {
-    let response = ureq::get(GITHUB_API_URL)
+    let response = ureq::get(data::RELEASES_API)
         .set("Accept", "application/vnd.github+json")
-        .set("User-Agent", "milsi-self-update")
+        .set("User-Agent", data::UPDATE_USER_AGENT)
         .call()
         .map_err(|error| io::Error::other(error.to_string()))?;
 
@@ -169,7 +189,7 @@ fn download_to_temp(reader: &mut dyn Read, current_exe: &Path) -> io::Result<Pat
     let file_name = current_exe
         .file_name()
         .map(|name| name.to_string_lossy().into_owned())
-        .unwrap_or_else(|| "milsi".to_string());
+        .unwrap_or_else(|| data::NAME.to_string());
     let temp = current_exe.with_file_name(format!("{file_name}.new{}", exe_extension()));
     let mut file = fs::File::create(&temp)?;
     copy(reader, &mut file)?;
