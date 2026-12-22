@@ -50,6 +50,26 @@ error: division by zero
  = help: check the divisor before dividing
 ```
 
+## Handling an error during the run
+
+`try` and `catch` stop an error from ending the program. The name after `catch` holds the message of the error:
+
+```mls
+try {
+    print(10 / 0)
+} catch problem {
+    print("We got an error: {}", problem)
+}
+print("The program goes on")
+```
+
+```output
+We got an error: division by zero (check the divisor before dividing)
+The program goes on
+```
+
+Only mistakes that appear during the run can be caught. A misspelled name or a wrong argument count stops the program before it starts. See [Programs](../language/programs#checks-before-the-start).
+
 ## Common errors
 
 ### Invalid format string

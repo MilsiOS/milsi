@@ -113,6 +113,44 @@ To return several values, return an [array](./arrays).
 
 A function can call itself, as `factorial` does at the top of this page. Calls can be nested up to 64 levels deep. A deeper call stops the program, so use `while` for long repetitions.
 
+## Functions as values
+
+A function name without `(` is a value. Keep it in a variable, give it to another function, or put it in an array:
+
+```mls
+fn double(value) {
+    return value * 2
+}
+
+fn apply(function, value) {
+    return function(value)
+}
+
+let twice = double
+print(twice(5))
+print(apply(double, 5))
+print(apply(twice, 2))
+```
+
+```output
+10
+10
+4
+```
+
+Built-in functions work the same way:
+
+```mls
+let show = print
+show("Hello")
+```
+
+```output
+Hello
+```
+
+A function value does not keep the variables around it. It runs with the values that you pass to it.
+
 ## Rules for names
 
 - Two functions cannot have the same name.

@@ -1,5 +1,5 @@
 ---
-description: Store lists of values, read elements by index, and add new ones.
+description: Store lists of values, read and change elements by index, and go through an array.
 ---
 
 # Arrays
@@ -42,6 +42,41 @@ error: index 4 is out of bounds for an array of length 4
 
 [`first`](../reference/built-ins#first) and [`last`](../reference/built-ins#last) are safe for an empty array. They return `()`.
 
+## Change an element
+
+To change one element, the array must be mutable. Put the index on the left of `=`:
+
+```mls
+let mut numbers = [3, 8, 1, 6]
+numbers[0] = 5
+numbers[1] += 10
+numbers[-1] = 9
+print(numbers)
+```
+
+```output
+[5, 18, 1, 9]
+```
+
+The rules are the same as for a variable. With `let` and no `mut`, Milsi stops before the program starts:
+
+```mls
+let numbers = [3, 8, 1, 6]
+numbers[0] = 5
+```
+
+```output
+error: cannot change an element of immutable variable `numbers`
+ --> main.mls:2:1
+  |
+2 | numbers[0] = 5
+  | ^^^^^^^ variable is not declared as `mut`
+  |
+ = help: declare it with `let mut numbers = ...`
+```
+
+The same syntax writes into a [map](./types#maps).
+
 ## Add an element
 
 `push` does not change the array. It returns a new one with the value at the end. To add to the same variable, store the result in it:
@@ -58,22 +93,34 @@ print(numbers)
 
 ## Go through an array
 
-Use `while` with an index that goes from `0` to `len(numbers)`:
+`for` gives you each element in order. You do not need an index:
 
 ```mls
 let numbers = [3, 8, 1, 6]
-let mut index = 0
-while index < len(numbers) {
-    print("{}: {}", index, numbers[index])
-    index += 1
+for number in numbers {
+    print("Number: {}", number)
 }
 ```
 
 ```output
-0: 3
-1: 8
-2: 1
-3: 6
+Number: 3
+Number: 8
+Number: 1
+Number: 6
+```
+
+Use [`range`](../reference/built-ins#range) when you need the position too:
+
+```mls
+let names = ["Ada", "Grace"]
+for index in range(0, len(names)) {
+    print("{}: {}", index, names[index])
+}
+```
+
+```output
+0: Ada
+1: Grace
 ```
 
 ## Arrays in arrays
@@ -87,30 +134,4 @@ print(grid[1][2])
 
 ```output
 6
-```
-
-## Change an element
-
-You cannot write `numbers[0] = 5` yet. Build a new array instead:
-
-```mls
-fn with_value(items, position, value) {
-    let mut result = []
-    let mut index = 0
-    while index < len(items) {
-        if index == position {
-            result = push(result, value)
-        } else {
-            result = push(result, items[index])
-        }
-        index += 1
-    }
-    return result
-}
-
-print(with_value([1, 2, 3], 0, 5))
-```
-
-```output
-[5, 2, 3]
 ```

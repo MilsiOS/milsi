@@ -4,7 +4,7 @@ description: How a Milsi program is structured, what runs first, and how to writ
 
 # Programs
 
-A Milsi program is one text file with the `.mls` extension. It holds statements and functions.
+A Milsi program is a text file with the `.mls` extension. It holds statements and functions, and it can pull in other files.
 
 ## Code at the top level
 
@@ -96,6 +96,26 @@ print(level)
 inside
 outside
 ```
+
+## Several files
+
+`use` puts the code of another file in place of that line. Write it on its own line, usually at the top:
+
+```text
+use "lib.mls"
+
+greet("Milsi")
+```
+
+The path is relative to the file that has the `use` line. The example above needs a file `lib.mls` next to it:
+
+```text
+fn greet(name) {
+    print("Hello, {}", name)
+}
+```
+
+The result is one program. All files share one set of names, so two files cannot define the same function. A file can use another file, and Milsi stops with an error if two files use each other.
 
 ## Checks before the start
 

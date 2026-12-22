@@ -1,10 +1,10 @@
 ---
-description: All 16 built-in functions of Milsi, with their arguments, results and examples.
+description: All 23 built-in functions of Milsi, with their arguments, results and examples.
 ---
 
 # Built-in functions
 
-These 16 functions are always available. You do not import anything, and you cannot replace them.
+These 23 functions are always available. You do not import anything, and you cannot replace them.
 
 | Function | What it does |
 |----------|--------------|
@@ -24,6 +24,13 @@ These 16 functions are always available. You do not import anything, and you can
 | [`first`](#first) | The first element of an array |
 | [`last`](#last) | The last element of an array |
 | [`contains`](#contains) | Looks for text or an element |
+| [`range`](#range) | Makes an array of numbers |
+| [`keys`](#keys) | All keys of a map |
+| [`has`](#has) | Tests for a key in a map |
+| [`read_file`](#read_file) | Reads a text file |
+| [`write_file`](#write_file) | Writes a text file |
+| [`append_file`](#append_file) | Adds text to the end of a file |
+| [`exists`](#exists) | Tests if a path exists |
 
 ## Input and output
 
@@ -61,23 +68,25 @@ let color = input("Color: ")
 
 `len(value)`
 
-Returns the number of characters in a string or the number of elements in an array.
+Returns the number of characters in a string, the number of elements in an array, or the number of entries in a map.
 
 ```mls
 print(len("Milsi"))
 print(len([10, 20, 30]))
+print(len({"a": 1, "b": 2}))
 ```
 
 ```output
 5
 3
+2
 ```
 
 ### type
 
 `type(value)`
 
-Returns the name of the type as a string: `integer`, `float`, `boolean`, `string`, `array` or `unit`.
+Returns the name of the type as a string: `integer`, `float`, `boolean`, `string`, `array`, `map`, `function` or `unit`.
 
 ```mls
 print(type(2.5))
@@ -279,4 +288,103 @@ print(contains([1, 2, 3], 2))
 true
 false
 true
+```
+
+## Ranges and maps
+
+### range
+
+`range(start, end)` or `range(start, end, step)`
+
+Returns an array of integers. It starts at `start` and stops before `end`. The step is `1` unless you give another one. A negative step counts down.
+
+```mls
+print(range(0, 4))
+print(range(3, 0, -1))
+print(range(0, 10, 5))
+```
+
+```output
+[0, 1, 2, 3]
+[3, 2, 1]
+[0, 5]
+```
+
+A step of `0` is an error. One call can make at most `1000000` values.
+
+### keys
+
+`keys(map)`
+
+Returns the keys of a map as an array, in the order in which they were written.
+
+```mls
+let person = {"name": "Ada", "age": 36}
+print(keys(person))
+```
+
+```output
+[name, age]
+```
+
+### has
+
+`has(map, key)`
+
+Returns `true` if the map has this key.
+
+```mls
+let person = {"name": "Ada"}
+print(has(person, "name"))
+print(has(person, "age"))
+```
+
+```output
+true
+false
+```
+
+## Files
+
+These four functions read and write files on the computer. A path is a string, and a relative path starts in the folder where you run `milsi`. An error that you cannot handle stops the program, unless you use [`try` and `catch`](../language/programs).
+
+### read_file
+
+`read_file(path)`
+
+Returns the whole file as one string. A missing file is an error.
+
+```text
+let text = read_file("notes.txt")
+print(len(text))
+```
+
+### write_file
+
+`write_file(path, text)`
+
+Writes the text to the file. An existing file is replaced. Returns `()`.
+
+```text
+write_file("notes.txt", "Hello\n")
+```
+
+### append_file
+
+`append_file(path, text)`
+
+Adds the text to the end of the file and makes the file if it is not there. Returns `()`.
+
+```text
+append_file("notes.txt", "Second line\n")
+```
+
+### exists
+
+`exists(path)`
+
+Returns `true` if a file or a folder is at this path.
+
+```text
+print(exists("notes.txt"))
 ```

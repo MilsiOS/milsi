@@ -111,12 +111,12 @@ A name starts with a letter or `_`. After that it can also have digits. Letters 
 
 ```mls
 let имя = "Алексей"
-let 年 = 2026
-print("{} {}", имя, 年)
+let год = 2026
+print("{} {}", имя, год)
 ```
 
 ```output
 Алексей 2026
 ```
 
-These words belong to the language and cannot be names: `fn`, `let`, `mut`, `if`, `else`, `while`, `return`, `break`, `continue`, `true`, `false`.
+These words belong to the language and cannot be names: `fn`, `let`, `mut`, `if`, `else`, `while`, `for`, `in`, `try`, `catch`, `use`, `return`, `break`, `continue`, `true`, `false`.

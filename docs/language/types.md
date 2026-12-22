@@ -1,5 +1,5 @@
 ---
-description: The six kinds of values in Milsi and how to convert between them.
+description: The kinds of values in Milsi and how to convert between them.
 ---
 
 # Types
@@ -13,6 +13,8 @@ Every value has a type, but you never write it. Milsi finds the type when the pr
 | `boolean` | `true`, `false` | The result of a comparison |
 | `string` | `"text"` | Any Unicode text |
 | `array` | `[1, "two", true]` | A list of any values |
+| `map` | `{"name": "Ada", "age": 36}` | Values under string keys |
+| `function` | `double` | The name of a function, used as a value |
 | `unit` | `()` | "No value", for example from a function without `return` |
 
 Use [`type`](../reference/built-ins#type) to see the type of a value:
@@ -22,6 +24,8 @@ print(type(7))
 print(type(3.14))
 print(type("text"))
 print(type([1, 2]))
+print(type({"name": "Ada"}))
+print(type(print))
 ```
 
 ```output
@@ -29,6 +33,8 @@ integer
 float
 string
 array
+map
+function
 ```
 
 ## Integers
@@ -78,6 +84,38 @@ if items > 0 {
 
 ```output
 There is something here
+```
+
+## Maps
+
+A map keeps values under string keys. Write it with braces, colons and commas:
+
+```mls
+let mut person = {"name": "Ada", "age": 36}
+print(person["name"])
+person["age"] = 37
+person["city"] = "London"
+print(person)
+```
+
+```output
+Ada
+{"name": "Ada", "age": 37, "city": "London"}
+```
+
+Keys keep the order in which you write them. A key that is not in the map is an error, so test it with [`has`](../reference/built-ins#has) first. [`keys`](../reference/built-ins#keys) gives you all keys as an array, and `len` counts the entries.
+
+```mls
+let person = {"name": "Ada", "age": 36}
+print(len(person))
+print(keys(person))
+print(has(person, "age"))
+```
+
+```output
+2
+[name, age]
+true
 ```
 
 ## Convert between types

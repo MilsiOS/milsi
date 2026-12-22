@@ -112,4 +112,56 @@ true
 
 Some emoji consist of several characters, so `len` can be greater than 1 for one picture.
 
-You cannot take one character with `text[0]` yet. Only [arrays](./arrays) have indexes.
+## One character
+
+Put the position in brackets. The first character has index `0`, and a negative index counts from the end:
+
+```mls
+let word = "Milsi"
+print(word[0])
+print(word[-1])
+print(word[0] + word[1])
+```
+
+```output
+M
+i
+Mi
+```
+
+The result is a string of one character, so you can join it with other strings.
+
+A string does not change character by character. You cannot write `word[0] = "W"`. Build a new string instead:
+
+```mls
+let mut changed = ""
+for letter in "Milsi" {
+    if letter == "M" {
+        changed += "W"
+    } else {
+        changed += letter
+    }
+}
+print(changed)
+```
+
+```output
+Wilsi
+```
+
+An index outside the text stops the program:
+
+```mls
+let word = "Milsi"
+print(word[5])
+```
+
+```output
+error: index 5 is out of bounds for a string of length 5
+ --> main.mls:2:12
+  |
+2 | print(word[5])
+  |            ^ index outside the string
+  |
+ = help: valid indexes are 0 to 4
+```
