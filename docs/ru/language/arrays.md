@@ -1,5 +1,5 @@
 ---
-description: Как хранить списки значений, читать элементы по индексу и добавлять новые.
+description: Как хранить списки значений, читать и менять элементы по индексу и перебирать массив.
 ---
 
 # Массивы
@@ -23,7 +23,7 @@ Max: 8
 
 У первого элемента индекс `0`. Отрицательный индекс считает с конца, поэтому `numbers[-1]` — последний элемент.
 
-Индекс за границами массива — это ошибка:
+Индекс за пределами массива — ошибка:
 
 ```mls
 let numbers = [3, 8, 1, 6]
@@ -40,11 +40,46 @@ error: index 4 is out of bounds for an array of length 4
  = help: valid indexes are 0 to 3
 ```
 
-[`first`](../reference/built-ins#first) и [`last`](../reference/built-ins#last) безопасны и для пустого массива: они вернут `()`.
+[`first`](../reference/built-ins#first) и [`last`](../reference/built-ins#last) безопасны для пустого массива: они возвращают `()`.
+
+## Изменить элемент {#change-an-element}
+
+Чтобы изменить один элемент, массив должен быть изменяемым. Индекс пишут слева от `=`:
+
+```mls
+let mut numbers = [3, 8, 1, 6]
+numbers[0] = 5
+numbers[1] += 10
+numbers[-1] = 9
+print(numbers)
+```
+
+```output
+[5, 18, 1, 9]
+```
+
+Правила те же, что для переменной. С `let` без `mut` Milsi остановится до запуска программы:
+
+```mls
+let numbers = [3, 8, 1, 6]
+numbers[0] = 5
+```
+
+```output
+error: cannot change an element of immutable variable `numbers`
+ --> main.mls:2:1
+  |
+2 | numbers[0] = 5
+  | ^^^^^^^ variable is not declared as `mut`
+  |
+ = help: declare it with `let mut numbers = ...`
+```
+
+Так же записывают значения в [словарь](./types#maps).
 
 ## Добавить элемент {#add-an-element}
 
-`push` не меняет массив, а возвращает новый, с добавленным в конец значением. Чтобы дополнить ту же переменную, сохраните результат в неё:
+`push` не меняет массив, а возвращает новый, со значением в конце. Чтобы добавить в тот же массив, сохраните результат в него:
 
 ```mls
 let mut numbers = [3, 8, 1, 6]
@@ -56,29 +91,41 @@ print(numbers)
 [3, 8, 1, 6, 10]
 ```
 
-## Пройти по массиву {#go-through-an-array}
+## Перебрать массив {#go-through-an-array}
 
-Используйте `while` с индексом, который растёт от `0` до `len(numbers)`:
+`for` даёт каждый элемент по порядку, индекс не нужен:
 
 ```mls
 let numbers = [3, 8, 1, 6]
-let mut index = 0
-while index < len(numbers) {
-    print("{}: {}", index, numbers[index])
-    index += 1
+for number in numbers {
+    print("Number: {}", number)
 }
 ```
 
 ```output
-0: 3
-1: 8
-2: 1
-3: 6
+Number: 3
+Number: 8
+Number: 1
+Number: 6
 ```
 
-## Массивы в массивах {#arrays-in-arrays}
+Если нужна и позиция, возьмите [`range`](../reference/built-ins#range):
 
-Пишите индексы один за другим:
+```mls
+let names = ["Ada", "Grace"]
+for index in range(0, len(names)) {
+    print("{}: {}", index, names[index])
+}
+```
+
+```output
+0: Ada
+1: Grace
+```
+
+## Массивы внутри массивов {#arrays-in-arrays}
+
+Индексы пишут один за другим:
 
 ```mls
 let grid = [[1, 2, 3], [4, 5, 6]]
@@ -87,30 +134,4 @@ print(grid[1][2])
 
 ```output
 6
-```
-
-## Изменить элемент {#change-an-element}
-
-Написать `numbers[0] = 5` пока нельзя. Вместо этого соберите новый массив:
-
-```mls
-fn with_value(items, position, value) {
-    let mut result = []
-    let mut index = 0
-    while index < len(items) {
-        if index == position {
-            result = push(result, value)
-        } else {
-            result = push(result, items[index])
-        }
-        index += 1
-    }
-    return result
-}
-
-print(with_value([1, 2, 3], 0, 5))
-```
-
-```output
-[5, 2, 3]
 ```

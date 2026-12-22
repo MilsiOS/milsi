@@ -111,12 +111,12 @@ Visits: 2
 
 ```mls
 let имя = "Алексей"
-let 年 = 2026
-print("{} {}", имя, 年)
+let год = 2026
+print("{} {}", имя, год)
 ```
 
 ```output
 Алексей 2026
 ```
 
-Эти слова принадлежат языку и не могут быть именами: `fn`, `let`, `mut`, `if`, `else`, `while`, `return`, `break`, `continue`, `true`, `false`.
+Эти слова принадлежат языку и не могут быть именами: `fn`, `let`, `mut`, `if`, `else`, `while`, `for`, `in`, `try`, `catch`, `use`, `return`, `break`, `continue`, `true`, `false`.

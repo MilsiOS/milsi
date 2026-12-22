@@ -50,6 +50,26 @@ error: division by zero
  = help: check the divisor before dividing
 ```
 
+## Обработка ошибки во время работы {#handling-an-error-during-the-run}
+
+`try` и `catch` не дают ошибке остановить программу. Имя после `catch` получает сообщение об ошибке:
+
+```mls
+try {
+    print(10 / 0)
+} catch problem {
+    print("We got an error: {}", problem)
+}
+print("The program goes on")
+```
+
+```output
+We got an error: division by zero (check the divisor before dividing)
+The program goes on
+```
+
+Перехватить можно только ошибки, которые появляются во время работы. Опечатка в имени или неверное число аргументов останавливают программу до запуска. Подробнее — на странице [Программы](../language/programs#checks-before-the-start).
+
 ## Частые ошибки {#common-errors}
 
 ### Неверный шаблон строки {#invalid-format-string}

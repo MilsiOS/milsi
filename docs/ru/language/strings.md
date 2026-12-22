@@ -112,4 +112,57 @@ true
 
 Некоторые эмодзи состоят из нескольких символов, поэтому для одной картинки `len` может вернуть больше 1.
 
-Взять один символ через `text[0]` пока нельзя. Индексы есть только у [массивов](./arrays).
+## Один символ {#one-character}
+
+Позицию пишут в квадратных скобках. У первого символа индекс `0`, а отрицательный индекс считает с конца:
+
+```mls
+let word = "Milsi"
+print(word[0])
+print(word[-1])
+print(word[0] + word[1])
+```
+
+```output
+M
+i
+Mi
+```
+
+Результат — строка из одного символа, поэтому её можно соединять с другими строками.
+
+Символ в строке не меняют по одному: `word[0] = "W"` не сработает. Соберите новую строку:
+
+```mls
+let mut changed = ""
+for letter in "Milsi" {
+    if letter == "M" {
+        changed += "W"
+    } else {
+        changed += letter
+    }
+}
+print(changed)
+```
+
+```output
+Wilsi
+```
+
+Индекс за пределами текста останавливает программу:
+
+```mls
+let word = "Milsi"
+print(word[5])
+```
+
+```output
+error: index 5 is out of bounds for a string of length 5
+ --> main.mls:2:12
+  |
+2 | print(word[5])
+  |            ^ index outside the string
+  |
+ = help: valid indexes are 0 to 4
+```
+

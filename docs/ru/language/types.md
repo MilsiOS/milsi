@@ -1,5 +1,5 @@
 ---
-description: Шесть видов значений в Milsi и способы преобразовать одно в другое.
+description: Виды значений в Milsi и способы преобразовать одно в другое.
 ---
 
 # Типы
@@ -13,6 +13,8 @@ description: Шесть видов значений в Milsi и способы �
 | `boolean` | `true`, `false` | Логическое значение, результат сравнения |
 | `string` | `"text"` | Строка: любой текст в Unicode |
 | `array` | `[1, "two", true]` | Массив: список любых значений |
+| `map` | `{"name": "Ada", "age": 36}` | Словарь: значения по строковым ключам |
+| `function` | `double` | Имя функции как значение |
 | `unit` | `()` | «Нет значения», например результат функции без `return` |
 
 Тип значения показывает функция [`type`](../reference/built-ins#type):
@@ -22,6 +24,8 @@ print(type(7))
 print(type(3.14))
 print(type("text"))
 print(type([1, 2]))
+print(type({"name": "Ada"}))
+print(type(print))
 ```
 
 ```output
@@ -29,6 +33,8 @@ integer
 float
 string
 array
+map
+function
 ```
 
 ## Целые числа {#integers}
@@ -78,6 +84,38 @@ if items > 0 {
 
 ```output
 There is something here
+```
+
+## Словари {#maps}
+
+Словарь хранит значения по строковым ключам. Его пишут в фигурных скобках, с двоеточиями и запятыми:
+
+```mls
+let mut person = {"name": "Ada", "age": 36}
+print(person["name"])
+person["age"] = 37
+person["city"] = "London"
+print(person)
+```
+
+```output
+Ada
+{"name": "Ada", "age": 37, "city": "London"}
+```
+
+Ключи идут в том порядке, в котором их записали. Если ключа нет, это ошибка, поэтому сначала проверьте его через [`has`](../reference/built-ins#has). [`keys`](../reference/built-ins#keys) возвращает все ключи массивом, а `len` считает записи.
+
+```mls
+let person = {"name": "Ada", "age": 36}
+print(len(person))
+print(keys(person))
+print(has(person, "age"))
+```
+
+```output
+2
+[name, age]
+true
 ```
 
 ## Преобразование типов {#convert-between-types}
